@@ -1,172 +1,3195 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Device Installment & Lock Terms</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ระบบทำสัญญาผ่อนชำระ iPhone & iPad (MDM Lock)</title>
 
-<meta name="description" content="Device Installment & Lock Terms ระบบจัดการเงื่อนไขการผ่อนชำระและล็อกเครื่อง">
-<meta name="theme-color" content="#0b1220">
-<meta name="referrer" content="no-referrer">
-<meta name="robots" content="noindex, nofollow">
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
 
-<!-- Favicon แบบ emoji -->
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔐</text></svg>">
+  <!-- Libraries & LINE LIFF SDK -->
+  <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.19.1/umd/index.min.js"></script>
 
-<style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+  <style>
+    /* Reset & Base Styles - Sarabun Red-White Theme */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Sarabun', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    }
 
-  html, body {
-    width: 100%;
-    height: 100%;
-    height: 100dvh;              /* กัน address bar บนมือถือบัง */
-    overflow: hidden;            /* ไม่มี scrollbar */
-    background: #ffffff;
-    -webkit-tap-highlight-color: transparent;
-    overscroll-behavior: none;
-  }
+    body {
+      background: #f8fafc;
+      background: radial-gradient(circle at 50% 0%, #ffffff 0%, #fdf2f2 50%, #f8fafc 100%);
+      min-height: 100vh;
+      padding: 24px 16px 40px 16px;
+      color: #0f172a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      overflow-x: hidden;
+      word-break: break-word;
+      -webkit-font-smoothing: antialiased;
+    }
 
-  /* กรอบครอบ iframe: ตัดส่วนเกิน (แถบ Google) ทิ้ง */
-  #frameWrap {
-    position: fixed;
-    inset: 0;
-    overflow: hidden;
-    border: 0;
-  }
+    .nav-bar {
+      width: 100%;
+      max-width: 540px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: flex-end;
+      transition: max-width 0.3s ease;
+    }
 
-  /* สูงเกินจอ ~40px เพื่อดันแถบ "สร้างโดยผู้ใช้ Google Apps Script" ให้ตกขอบล่าง */
-  #appFrame {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: calc(100% + 40px);
-    height: calc(100dvh + 40px);
-    border: 0;
-    display: block;
-    background: #ffffff;
-  }
+    .staff-switch-btn {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #64748b;
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      padding: 7px 16px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
 
-  /* ---------- Loading screen ---------- */
-  #loader {
-    position: fixed;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 18px;
-    background: linear-gradient(160deg, #0b1220 0%, #1b2440 100%);
-    z-index: 9999;
-    opacity: 1;
-    transition: opacity .45s ease;
-    padding: env(safe-area-inset-top) env(safe-area-inset-right)
-             env(safe-area-inset-bottom) env(safe-area-inset-left);
-  }
-  #loader.hide { opacity: 0; pointer-events: none; }
+    .staff-switch-btn:hover {
+      background: #ffffff;
+      color: #dc2626;
+      border-color: #fca5a5;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.08);
+    }
 
-  .lock-icon {
-    font-size: 42px;
-    line-height: 1;
-    animation: bounce 1.2s ease-in-out infinite;
-  }
-  @keyframes bounce {
-    0%, 100% { transform: translateY(0); }
-    50%      { transform: translateY(-8px); }
-  }
+    .device-select-container {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-top: 24px;
+    }
 
-  .spinner {
-    width: 44px;
-    height: 44px;
-    border: 3px solid rgba(255, 255, 255, .18);
-    border-top-color: #e4002b;   /* สีแบรนด์ */
-    border-radius: 50%;
-    animation: spin .9s linear infinite;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 380px) {
+      .device-select-container {
+        gap: 12px;
+      }
+    }
 
-  .loader-title {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Sarabun",
-                 "Noto Sans Thai", Roboto, sans-serif;
-    font-size: 17px;
-    font-weight: 700;
-    color: #ffffff;
-    letter-spacing: .3px;
-    text-align: center;
-  }
-  .loader-sub {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Sarabun",
-                 "Noto Sans Thai", Roboto, sans-serif;
-    font-size: 13px;
-    font-weight: 500;
-    color: rgba(255, 255, 255, .62);
-    letter-spacing: .2px;
-  }
-</style>
+    .device-card-btn {
+      background: #ffffff;
+      border: 1.5px solid rgba(241, 245, 249, 1);
+      border-radius: 24px;
+      padding: 32px 18px 26px 18px;
+      min-height: 185px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.03), 0 1px 3px rgba(0, 0, 0, 0.02);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .device-card-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: transparent;
+      transition: background 0.3s ease;
+    }
+
+    .device-card-btn:hover {
+      border-color: #fecdd3;
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: 0 16px 36px rgba(220, 38, 38, 0.09), 0 4px 10px rgba(0, 0, 0, 0.02);
+      background: #ffffff;
+    }
+
+    .device-card-btn:hover::before {
+      background: #dc2626;
+    }
+
+    .device-card-btn:active {
+      transform: scale(0.97);
+    }
+
+    .device-icon-box {
+      width: 74px;
+      height: 74px;
+      border-radius: 20px;
+      background: #f8fafc;
+      border: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #334155;
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .device-card-btn:hover .device-icon-box {
+      background: #fff1f2;
+      border-color: #fecdd3;
+      color: #dc2626;
+      transform: translateY(-2px);
+    }
+
+    .device-card-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #0f172a;
+      white-space: nowrap;
+      letter-spacing: -0.3px;
+      line-height: 1.2;
+    }
+
+    .device-badge-tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #94a3b8;
+      background: #f1f5f9;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      letter-spacing: 0.2px;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .device-card-btn:hover .device-badge-tag {
+      background: #ffe4e6;
+      color: #e11d48;
+    }
+
+    .glass-back-btn {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(226, 232, 240, 0.9);
+      color: #334155;
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .glass-back-btn svg {
+      transition: transform 0.25s ease, stroke 0.25s ease;
+      stroke: #64748b;
+    }
+
+    .glass-back-btn:hover {
+      background: rgba(255, 255, 255, 0.95);
+      border-color: #fca5a5;
+      color: #dc2626;
+      transform: translateX(-2px);
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.08);
+    }
+
+    .glass-back-btn:hover svg {
+      stroke: #dc2626;
+      transform: translateX(-3px);
+    }
+
+    .glass-back-btn:active {
+      transform: scale(0.97) translateX(-1px);
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(241, 245, 249, 0.95);
+      border-radius: 28px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.05), 0 2px 6px rgba(0, 0, 0, 0.02);
+      padding: 32px 26px;
+      width: 100%;
+      max-width: 620px;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    #deviceSelectSection {
+      max-width: 520px;
+      padding: 36px 30px;
+      border: 1px solid rgba(226, 232, 240, 0.8);
+      background: #ffffff;
+      box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.06);
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 20px 14px 35px 14px; }
+      .glass-card { padding: 24px 18px; border-radius: 22px; }
+      #deviceSelectSection { padding: 28px 18px; border-radius: 24px; }
+      .device-card-btn { padding: 24px 12px 20px 12px; min-height: 165px; border-radius: 20px; }
+      .device-icon-box { width: 64px; height: 64px; border-radius: 16px; }
+      .device-card-title { font-size: 18.5px; }
+    }
+
+    h2 {
+      text-align: center;
+      font-size: 21px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #991b1b;
+      letter-spacing: -0.2px;
+      line-height: 1.4;
+      text-wrap: balance;
+    }
+
+    .alert-banner-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 12px 18px;
+      margin: 12px 0 20px 0;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .minimal-selector-pill {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 13px 18px;
+      margin: 14px 0 8px 0;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .minimal-selector-pill .pill-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    .minimal-selector-pill .pill-desc {
+      font-size: 13px;
+      color: #64748b;
+      font-weight: 500;
+      line-height: 1.45;
+      text-align: center;
+    }
+
+    .alert-banner-title {
+      color: #dc2626;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      line-height: 1.4;
+      text-wrap: balance;
+    }
+
+    .alert-banner-detail {
+      color: #b91c1c;
+      font-size: 13.5px;
+      font-weight: 500;
+      line-height: 1.45;
+      text-wrap: balance;
+    }
+
+    .input-group {
+      margin-bottom: 18px;
+      position: relative;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #1e293b;
+      line-height: 1.35;
+    }
+
+    .field-hint {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.4;
+      margin-top: 3px;
+    }
+    .field-hint.text-red { color: #dc2626; }
+    .field-hint.text-slate { color: #64748b; }
+
+    input[type="text"], input[type="email"], input[type="tel"], select {
+      width: 100%;
+      padding: 13px 16px;
+      font-size: 15px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 13px;
+      outline: none;
+      background: #ffffff;
+      color: #1e293b;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.01);
+    }
+
+    input:focus, select:focus {
+      border-color: #dc2626;
+      box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.12);
+      background: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    input:disabled, select:disabled {
+      background-color: #f8fafc !important;
+      color: #64748b;
+      cursor: not-allowed;
+      font-weight: 500;
+      border: 1.5px dashed #cbd5e1;
+    }
+
+    .ios-dropdown {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border: 1px solid #fca5a5;
+      border-radius: 13px;
+      box-shadow: 0 10px 25px rgba(220, 38, 38, 0.08);
+      z-index: 999;
+      max-height: 180px;
+      overflow-y: auto;
+      margin-top: 5px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .dropdown-item {
+      padding: 12px 16px;
+      font-size: 14.5px;
+      border-bottom: 1px solid #fff1f2;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .dropdown-item:last-child { border-bottom: none; }
+    .dropdown-item:hover { background: #fff1f2; color: #dc2626; }
+
+    .cond-item {
+      background: #ffffff;
+      padding: 16px;
+      border-radius: 15px;
+      margin-bottom: 11px;
+      border: 1px solid #fecdd3;
+      box-shadow: 0 2px 6px rgba(225, 29, 72, 0.02);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .cond-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(220, 38, 38, 0.06);
+      border-color: #fda4af;
+    }
+
+    .cond-title-text {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+
+    .check-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn-view {
+      background: #ffffff;
+      color: #dc2626;
+      border: 1.5px solid #f87171;
+      padding: 7px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-view:hover {
+      background: #dc2626;
+      color: #ffffff;
+      transform: scale(1.02);
+    }
+
+    .status-badge {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .status-badge.pending {
+      color: #e11d48;
+      background: #fff1f2;
+      border: 1px dashed #fca5a5;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    .status-badge.checked {
+      color: #059669;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    .canvas-container {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 15px;
+      background: #ffffff;
+      position: relative;
+      height: 170px;
+      overflow: hidden;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.01);
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    .btn-clear {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid #fca5a5;
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #dc2626;
+      cursor: pointer;
+      z-index: 10;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+
+    .btn-clear:hover {
+      background: #dc2626;
+      color: #ffffff;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 15px;
+      background: #dc2626;
+      color: #ffffff;
+      border: none;
+      border-radius: 15px;
+      font-size: 16.5px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 22px;
+      box-shadow: 0 4px 15px rgba(220, 38, 38, 0.3);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .btn-submit:hover {
+      background: #b91c1c;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(220, 38, 38, 0.4);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    #staffDashboard, #staffLoginBox, #staffRegisterBox {
+      display: none;
+      opacity: 0;
+    }
+
+    .case-card {
+      border: 1px solid #fecdd3;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: #ffffff;
+      position: relative;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 3px 8px rgba(0,0,0,0.01);
+    }
+
+    .case-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px rgba(220, 38, 38, 0.05);
+      border-color: #fda4af;
+    }
+
+    .case-card.overdue {
+      border-left: 5px solid #dc2626;
+      background: #fff5f5;
+    }
+
+    .badge-days {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+
+    .btn-process {
+      background: #dc2626;
+      color: #ffffff;
+      border: none;
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      margin-top: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-process:hover {
+      background: #b91c1c;
+      transform: translateY(-1px);
+    }
+
+    /* Admin Notification Bell & Refresh Button */
+    .admin-bell-btn, .dash-refresh-btn {
+      position: relative;
+      background: #fff1f2;
+      color: #dc2626;
+      border: 1px solid #fecdd3;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .admin-bell-btn {
+      display: none;
+    }
+    .admin-bell-btn:hover, .dash-refresh-btn:hover {
+      background: #ffe4e6;
+      transform: translateY(-1px);
+    }
+    .admin-bell-badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      min-width: 19px;
+      height: 19px;
+      border-radius: 9999px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0 5px;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(220,38,38,0.35);
+    }
+
+    #staffOnlySection {
+      display: none;
+      margin-top: 25px;
+      border-top: 2px dashed #f87171;
+      padding-top: 25px;
+    }
+
+    .scanner-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(8px);
+      z-index: 99999;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .scanner-viewport {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      height: 300px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+      background: #000;
+    }
+
+    .scanner-viewport video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .scanner-guide {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 84%;
+      height: 95px;
+      border: 2px solid #ef4444;
+      border-radius: 12px;
+      box-shadow: 0 0 0 4000px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+    }
+
+    .scanner-laser {
+      position: absolute;
+      width: 100%;
+      height: 2px;
+      background: #ef4444;
+      box-shadow: 0 0 10px #ef4444;
+      animation: scanLaser 2s infinite ease-in-out;
+    }
+
+    @keyframes scanLaser {
+      0% { top: 0%; opacity: 0.8; }
+      50% { top: 100%; opacity: 1; }
+      100% { top: 0%; opacity: 0.8; }
+    }
+
+    .swal2-popup {
+      border-radius: 22px !important;
+      font-family: 'Sarabun', sans-serif !important;
+      padding: 22px 18px !important;
+      width: 92% !important;
+      max-width: 520px !important;
+    }
+    .swal2-title {
+      font-size: 19px !important;
+      font-weight: 700 !important;
+      line-height: 1.45 !important;
+      color: #991b1b !important;
+      padding: 0 5px !important;
+      margin-bottom: 12px !important;
+      word-break: normal !important;
+    }
+    .term-modal-body {
+      text-align: left;
+      font-size: 15.5px;
+      line-height: 1.7;
+      color: #1e293b;
+      word-break: normal;
+      overflow-wrap: break-word;
+      padding: 4px 6px;
+    }
+
+    .highlight-red {
+      color: #dc2626 !important;
+      font-weight: 700 !important;
+    }
+
+    .imei-active {
+      background-color: #ffffff !important;
+      border: 2px solid #dc2626 !important;
+      box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.15), 0 2px 8px rgba(0, 0, 0, 0.04) !important;
+      color: #1e293b !important;
+      font-weight: 600 !important;
+      cursor: text !important;
+    }
+
+    .notice-section-container {
+      margin-top: 18px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .prohibition-box {
+      background: #f1f3f5;
+      border-radius: 10px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border: 1px solid #e9ecef;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+
+    .prohibition-text {
+      flex: 1;
+      font-size: 15px;
+      line-height: 1.5;
+      color: #212529;
+    }
+
+    .prohibition-tag {
+      color: #e03131;
+      font-weight: 700;
+      margin-right: 2px;
+    }
+
+    .penalty-badge-box {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      flex-shrink: 0;
+      min-width: 145px;
+      white-space: nowrap !important;
+    }
+
+    .penalty-label {
+      font-size: 13px;
+      color: #495057;
+      margin-bottom: 1px;
+      font-weight: 500;
+      white-space: nowrap !important;
+    }
+
+    .penalty-value-row {
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: flex-end;
+      gap: 4px;
+      white-space: nowrap !important;
+    }
+
+    .penalty-amount {
+      font-size: 38px;
+      font-weight: 800;
+      color: #e03131;
+      line-height: 1;
+      letter-spacing: -1px;
+      white-space: nowrap !important;
+    }
+
+    .penalty-currency {
+      font-size: 16px;
+      font-weight: 700;
+      color: #e03131;
+      white-space: nowrap !important;
+    }
+
+    .notice-note-box {
+      border-left: 5px solid #e03131;
+      padding: 4px 14px;
+      background: transparent;
+    }
+
+    .notice-note-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #212529;
+      margin-bottom: 3px;
+      line-height: 1.35;
+    }
+
+    .notice-note-desc {
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: #343a40;
+    }
+
+    .notice-note-highlight {
+      color: #e03131;
+      font-weight: 700;
+    }
+
+    @media (max-width: 480px) {
+      .prohibition-box { padding: 12px 14px; gap: 12px; }
+      .prohibition-text { font-size: 14.5px; }
+      .penalty-amount { font-size: 34px; }
+      .penalty-badge-box { min-width: 125px; }
+    }
+  </style>
 </head>
 <body>
 
-  <!-- Loading screen -->
-  <div id="loader">
-    <div class="lock-icon">🔐</div>
-    <div class="spinner"></div>
-    <div class="loader-title">Device Installment & Lock Terms</div>
-    <div class="loader-sub">กำลังโหลดระบบเงื่อนไข…</div>
+<div class="nav-bar" id="navBarContainer">
+  <button type="button" class="staff-switch-btn" id="navBtn" onclick="toggleView()">
+    🔒 สำหรับพนักงานหน้าร้าน
+  </button>
+</div>
+
+<!-- Device Selection Section -->
+<div class="glass-card" id="deviceSelectSection" style="display: block; opacity: 1;">
+  <div style="text-align: center; margin-bottom: 4px;">
+    <h2 style="font-size: 22px; font-weight: 800; color: #0f172a; letter-spacing: -0.4px;">
+      เลือกอุปกรณ์ที่ต้องการผ่อนชำระ
+    </h2>
   </div>
 
-  <!-- App -->
-  <div id="frameWrap">
-    <iframe
-      id="appFrame"
-      title="Device Installment & Lock Terms"
-      allow="fullscreen; clipboard-read; clipboard-write; camera; geolocation"
-      allowfullscreen
-      referrerpolicy="no-referrer"
-      scrolling="no"
-      frameborder="0"></iframe>
+  <div class="minimal-selector-pill">
+    <div class="pill-title">
+      <span>📱</span> กรุณาเลือกประเภทสินค้าเพื่อทำสัญญาผ่อนชำระ
+    </div>
+    <div class="pill-desc">
+      ระบบจะแสดงข้อกำหนดและเงื่อนไขสัญญา MDM Lock ตามประเภทอุปกรณ์ที่ท่านเลือก
+    </div>
   </div>
+
+  <div class="device-select-container">
+    <div class="device-card-btn" onclick="selectDeviceType('iPhone')">
+      <div class="device-icon-box">
+        <svg width="30" height="48" viewBox="0 0 32 52" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="2" width="28" height="48" rx="6" />
+          <rect x="11" y="6" width="10" height="3" rx="1.5" fill="currentColor" />
+          <line x1="10" y1="45" x2="22" y2="45" stroke-width="2" />
+        </svg>
+      </div>
+      <div>
+        <div class="device-card-title">iPhone</div>
+        <div class="device-badge-tag" style="margin-top: 6px;">สมาร์ตโฟน</div>
+      </div>
+    </div>
+
+    <div class="device-card-btn" onclick="selectDeviceType('iPad')">
+      <div class="device-icon-box">
+        <svg width="44" height="48" viewBox="0 0 48 54" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="2" width="44" height="50" rx="5" />
+          <circle cx="24" cy="6" r="1.2" fill="currentColor" />
+          <line x1="17" y1="47" x2="31" y2="47" stroke-width="2" />
+        </svg>
+      </div>
+      <div>
+        <div class="device-card-title">iPad</div>
+        <div class="device-badge-tag" style="margin-top: 6px;">แท็บเล็ต</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Main Form Section -->
+<div class="glass-card" id="mainFormSection" style="display: none; opacity: 0;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+    <button type="button" class="glass-back-btn" id="btnChangeDevice" onclick="backToDeviceSelect()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 12H5M12 19l-7-7 7-7"/>
+      </svg>
+      <span>เปลี่ยนประเภทอุปกรณ์</span>
+    </button>
+    <button type="button" class="glass-back-btn" id="btnBackToDash" onclick="backToDash()" style="display: none;">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 12H5M12 19l-7-7 7-7"/>
+      </svg>
+      <span>กลับหน้ารายการคิวงาน</span>
+    </button>
+  </div>
+
+  <h2 id="formTitle">แบบฟอร์มรับทราบเงื่อนไขการผ่อนชำระ iPhone (MDM Lock)</h2>
+
+  <div class="alert-banner-box" id="formSubtitleBox">
+    <div class="alert-banner-title" id="formSubtitle">
+      <span>⚠️</span> เพื่อผลประโยชน์ของท่าน (ผู้เช่าซื้อ)
+    </div>
+    <div class="alert-banner-detail" id="formSubtitleDetail">
+      โปรดอ่านและรับทราบเงื่อนไขด้วยตนเองทุกข้อ
+    </div>
+  </div>
+
+  <form id="mainForm" novalidate>
+    <div class="input-group">
+      <label class="field-label">วันที่</label>
+      <input type="text" id="custDate" disabled>
+    </div>
+
+    <div class="input-group">
+      <label class="field-label" id="labelCustName">
+        ชื่อลูกค้า
+        <span class="field-hint text-red">*ระบุชื่อและนามสกุลจริง โดยไม่ต้องใส่คำนำหน้า (นาย / นาง / นางสาว)</span>
+      </label>
+      <input type="text" id="custName" required placeholder="ระบุชื่อและนามสกุลจริง...">
+    </div>
+
+    <div class="input-group">
+      <label class="field-label" id="labelCard">
+        บัตรประชาชนเลขที่
+        <span class="field-hint text-red">*กรอกเฉพาะตัวเลข 13 หลัก</span>
+      </label>
+      <input type="tel" id="custCard" required maxlength="13" inputmode="numeric" pattern="[0-9]*" placeholder="ระบุเลขบัตรประชาชน 13 หลัก..." oninput="this.value=this.value.replace(/[^0-9]/g,'');" onkeypress="return event.charCode >= 48 && event.charCode <= 57">
+    </div>
+
+    <div class="input-group">
+      <label class="field-label" id="labelPhone">
+        เบอร์โทรศัพท์
+        <span class="field-hint text-red">*กรอกเฉพาะตัวเลข 10 หลัก</span>
+      </label>
+      <input type="tel" id="custPhone" required maxlength="10" inputmode="numeric" pattern="[0-9]*" placeholder="08xxxxxxxx" oninput="this.value=this.value.replace(/[^0-9]/g,'');" onkeypress="return event.charCode >= 48 && event.charCode <= 57">
+    </div>
+
+    <div class="input-group">
+      <label class="field-label" id="labelEmail">
+        E-mail
+        <span class="field-hint text-red">*โปรดระบุ E-mail ให้ตรงกับที่ลงทะเบียนสัญญา (ระบบจะส่งรหัส OTP เพื่อยืนยันตัวตน และใช้รับเอกสารสัญญา PDF)</span>
+      </label>
+      <div style="position: relative; width: 100%;">
+        <input type="email" id="custEmail" required placeholder="example@email.com" autocomplete="email" lang="en" inputmode="email" autocapitalize="none" spellcheck="false" oninput="this.value=this.value.replace(/[^\x20-\x7E]/g, '')" onkeypress="return event.charCode >= 32 && event.charCode <= 126">
+        <span id="emailVerifiedBadge" style="display: none; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; align-items: center; gap: 4px; pointer-events: none;">
+          ✓ Verified
+        </span>
+      </div>
+      <div id="emailDropdown" class="ios-dropdown"></div>
+    </div>
+
+    <div class="input-group">
+      <label class="field-label">รุ่นสินค้า</label>
+      <select id="custModel" required>
+        <option value="" data-price="0">-- กำลังโหลดรายการสินค้า --</option>
+      </select>
+    </div>
+
+    <div class="input-group">
+      <label class="field-label">ราคาสินค้า (บาท)</label>
+      <input type="text" id="custPrice" disabled value="0">
+    </div>
+
+    <div class="input-group">
+      <label class="field-label" id="labelImei">
+        หมายเลข IMEI
+      </label>
+      <input type="text" id="custImei" disabled style="background-color: #f1f5f9; color: #ef4444; font-weight: 500;" value="🔒 เฉพาะพนักงานเท่านั้น">
+
+      <div id="ocrSection" style="display:none; margin-top:10px;">
+        <input type="file" id="imeiImage" accept="image/*" style="display:none" onchange="processIMEIImage(event)">
+
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" onclick="startLiveImeiScanner()" style="flex: 1; min-width: 150px; background:#eff6ff; color:#2563eb; border:1.5px solid #bfdbfe; padding:11px 12px; border-radius:12px; font-size:13px; font-weight:600; cursor:pointer; display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 1px 2px rgba(37,99,235,0.05);">
+            🎥 กล้องสแกนสด
+          </button>
+
+          <button type="button" onclick="document.getElementById('imeiImage').click()" style="flex: 1; min-width: 150px; background:#ffffff; color:#334155; border:1.5px solid #cbd5e1; padding:11px 12px; border-radius:12px; font-size:13px; font-weight:500; cursor:pointer; display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.02);">
+            🖼️ ถ่ายรูป / อัปโหลด
+          </button>
+        </div>
+
+        <div id="scanStatus" style="font-size:12.5px; color:#10b981; margin-top:8px; font-weight:500; text-align:center;"></div>
+      </div>
+    </div>
+
+    <hr style="margin: 22px 0; border: none; border-top: 1px dashed #e2e8f0;">
+
+    <div style="text-align:center; margin-bottom: 18px;">
+      <div id="termsIntroText" style="font-size:14.5px; color:#1e293b; font-weight:600; line-height:1.55; text-wrap: balance;">
+        ข้าพเจ้าได้รับทราบและเข้าใจเงื่อนไขการซื้อสินค้า iPhone ผ่านโครงการผ่อนชำระดังนี้
+      </div>
+    </div>
+
+    <div id="termsContainer"></div>
+
+    <div class="notice-section-container">
+      <div class="prohibition-box">
+        <div class="prohibition-text">
+          <span class="prohibition-tag">ข้อห้าม:</span> ห้ามลูกค้าแก้ไขหรือดัดแปลงตัวเครื่องและโปรแกรมต่าง ๆ ที่ไม่ถูกต้องตามนโยบาย หากกระทำการดังกล่าวแล้วทำให้ตัวเครื่องติดล็อก ลูกค้าต้องเสียค่าปรับในการปลดล็อก <span class="highlight-red">จำนวน 1,000 บาท (หนึ่งพันบาทถ้วน)</span>
+        </div>
+        <div class="penalty-badge-box">
+          <div class="penalty-label">ค่าปรับปลดล็อก</div>
+          <div class="penalty-value-row">
+            <span class="penalty-amount">1,000</span>
+            <span class="penalty-currency">บาท</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="notice-note-box">
+        <div class="notice-note-title">หมายเหตุเพิ่มเติม</div>
+        <div class="notice-note-desc" id="noticeNoteDesc">
+          ตัวเครื่องจะแสดงข้อความ <span class="notice-note-highlight" id="noticeHighlightLock">“iPhone เครื่องนี้ถูกจัดการจากระยะไกล”</span> บนหน้าจอ Lock Screen และ <span class="notice-note-highlight">“iPhone เครื่องนี้ถูกกำกับดูแลและจัดการโดย (ชื่อบริษัทผู้ให้บริการ)”</span> บนหน้าจอการตั้งค่า ตลอดระยะเวลาผ่อนชำระ ข้อความนี้จะหายไปก็ต่อเมื่อลูกค้าผ่อนชำระครบทุกงวดหรือปิดสัญญาแล้วเท่านั้น
+        </div>
+      </div>
+    </div>
+
+    <div style="margin: 20px 0 14px 0; padding: 14px; background: #fff1f2; border: 1.5px solid #fecdd3; border-radius: 14px;">
+      <div style="font-weight: 700; font-size: 15.5px; color: #991b1b; margin-bottom: 4px;">การยินยอม</div>
+      <div style="font-size: 14px; color: #334155; line-height: 1.6;">
+        ข้าพเจ้ายืนยันว่าได้อ่าน ทำความเข้าใจ และเห็นว่าถูกต้องตามเจตนารมณ์ จึงยอมรับเงื่อนไขทั้งหมดด้วยความสมัครใจ พร้อมลงลายมือชื่อต่อหน้าพยาน
+      </div>
+    </div>
+
+    <div class="input-group" style="margin-top: 18px;">
+      <label class="field-label">ลงชื่อผู้รับทราบ (ลูกค้า) *</label>
+      <div class="canvas-container" id="custSigContainer">
+        <canvas id="custSigPad"></canvas>
+        <button type="button" class="btn-clear" id="btnCustClear" onclick="clearPad('cust')">ล้าง</button>
+      </div>
+    </div>
+
+    <div id="staffOnlySection">
+      <h3 style="color:#dc2626; font-size:17px; margin-bottom:14px; font-weight:700;">ส่วนสำหรับพนักงานหน้าร้าน (อนุมัติสัญญา)</h3>
+      <div class="input-group">
+        <label class="field-label">ชื่อพนักงานผู้ชี้แจงเงื่อนไข *</label>
+        <select id="procStaffSelect" required><option value="">-- เลือกชื่อพนักงาน --</option></select>
+      </div>
+      <div class="input-group">
+        <label class="field-label">สาขาที่ทำรายการ</label>
+        <input type="text" disabled value="โรบินสัน สุรินทร์ ชั้น 2 (1480)">
+      </div>
+      <div class="input-group">
+        <label class="field-label">ลงชื่อพนักงานผู้ชี้แจง *</label>
+        <div style="margin-bottom:8px;">
+          <label style="font-size:14px; color:#dc2626; cursor:pointer; display: flex; align-items: center; gap: 6px; font-weight: 500;">
+            <input type="checkbox" id="saveSigCheck" onchange="toggleSaveSig()" style="accent-color: #dc2626;"> บันทึกลายเซ็นนี้ไว้ใช้งาน (ไม่ต้องเซ็นซ้ำ)
+          </label>
+        </div>
+        <div class="canvas-container">
+          <canvas id="staffSigPad"></canvas>
+          <button type="button" class="btn-clear" onclick="clearPad('staff')">ล้าง</button>
+        </div>
+      </div>
+    </div>
+
+    <button type="submit" class="btn-submit" id="mainSubmitBtn">ยืนยันและรับทราบเงื่อนไข</button>
+  </form>
+</div>
+
+<!-- Staff Login Box -->
+<div class="glass-card" id="staffLoginBox">
+  <h2>เข้าสู่ระบบจัดการคิวงาน</h2>
+  <div class="subtitle" style="text-align: center; color: #dc2626; font-size: 14px; margin-bottom: 15px; font-weight: 500;">เฉพาะพนักงานเจมาร์ท สาขาโรบินสัน สุรินทร์</div>
+  <div class="input-group">
+    <label class="field-label">รหัสพนักงาน</label>
+    <input type="text" id="inputStaffId" placeholder="ระบุรหัสพนักงาน..." autocomplete="off">
+  </div>
+  <button type="button" class="btn-submit" id="btnStaffLogin" style="background:#dc2626; box-shadow: 0 4px 15px rgba(220, 38, 38, 0.25);" onclick="doStaffLogin()">เข้าสู่ระบบ</button>
+</div>
+
+<!-- Staff Register Box -->
+<div class="glass-card" id="staffRegisterBox">
+  <h2>ลงทะเบียนพนักงานใหม่</h2>
+  <div class="subtitle" style="text-align: center; color:#dc2626; font-size: 14px; margin-bottom: 15px; font-weight: 500;">ระบบจะส่งคำขอให้ Admin อนุมัติก่อนจึงจะเข้าใช้งานได้</div>
+  <div class="input-group">
+    <label class="field-label">1. รหัสพนักงานที่ระบุ (ล็อกค่าตามที่พิมพ์)</label>
+    <input type="text" id="regStaffId" disabled style="background:#f8fafc; font-weight:bold; color:#1e293b;">
+  </div>
+  <div class="input-group">
+    <label class="field-label">2. ชื่อ - นามสกุล *</label>
+    <input type="text" id="regStaffName" placeholder="ระบุชื่อและนามสกุลจริง...">
+  </div>
+  <div class="input-group">
+    <label class="field-label">3. ลายเซ็นพนักงาน *</label>
+    <div class="canvas-container">
+      <canvas id="regStaffSigPad"></canvas>
+      <button type="button" class="btn-clear" onclick="clearPad('regStaff')">ล้าง</button>
+    </div>
+  </div>
+  <button type="button" class="btn-submit" id="btnRegSubmit" style="background:#dc2626;" onclick="doRegisterSubmit()">ส่งคำขอลงทะเบียน</button>
+  <button type="button" class="btn-process" style="background:#64748b; margin-top:12px; padding: 13px; border-radius: 15px;" onclick="showLoginBox()">ยกเลิก / กลับไปหน้าเข้าสู่ระบบ</button>
+</div>
+
+<!-- Staff Dashboard -->
+<div class="glass-card" id="staffDashboard">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; border-bottom: 1.5px solid #fee2e2; padding-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+    <h2 style="margin:0; font-size:18.5px; display: flex; align-items: center; gap: 8px;">📋 คิวงานรอลง IMEI</h2>
+    <div style="display:flex; align-items:center; gap: 8px;">
+      <!-- ปุ่มรีเฟรชคิวงาน -->
+      <button type="button" id="dashRefreshBtn" class="dash-refresh-btn" onclick="refreshStaffDashboard()" title="รีเฟรชรายการคิวงาน">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <polyline points="1 20 1 14 7 14"></polyline>
+          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+        </svg>
+      </button>
+
+      <!-- ปุ่มกระดิ่งแจ้งเตือนเฉพาะ Admin -->
+      <button type="button" id="adminBellBtn" class="admin-bell-btn" onclick="openAdminApprovalModal()" title="คำขออนุมัติพนักงานใหม่">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+        </svg>
+        <span id="adminBellBadge" class="admin-bell-badge">0</span>
+      </button>
+
+      <span id="loggedStaffName" style="font-size:13.5px; background:#fff1f2; color:#dc2626; padding:5px 12px; border-radius:20px; font-weight:600; border: 1px solid rgba(220, 38, 38, 0.2);"></span>
+      <button type="button" onclick="doStaffLogout()" style="background:#dc2626; color:#ffffff; border:none; padding:6px 12px; border-radius:10px; font-size:13px; font-weight:600; cursor:pointer; transition: all 0.2s ease;">ออกจากระบบ</button>
+    </div>
+  </div>
+  <div id="pendingListContainer"></div>
+</div>
+
+<!-- Live Scanner Modal -->
+<div class="scanner-modal" id="liveScannerModal">
+  <div id="scannerModalTitle" style="color:#ffffff; font-size:15px; font-weight:600; margin-bottom:12px; display:flex; align-items:center; gap:8px; text-align:center;">
+    <span>⚡</span> เล็งกรอบสีแดงให้ตรงกับบาร์โค้ด IMEI หลังกล่อง
+  </div>
+
+  <div class="scanner-viewport">
+    <video id="liveScannerVideo" playsinline></video>
+    <div class="scanner-guide">
+      <div class="scanner-laser"></div>
+    </div>
+  </div>
+
+  <div style="margin-top:18px; display:flex; gap:10px; width:100%; max-width:440px;">
+    <button type="button" onclick="toggleScannerTorch()" id="btnScannerTorch" style="flex:1; background:rgba(255,255,255,0.15); color:#ffffff; border:1px solid rgba(255,255,255,0.2); padding:11px; border-radius:13px; font-size:13.5px; font-weight:500; cursor:pointer;">
+      💡 เปิดไฟแฟลช
+    </button>
+    <button type="button" onclick="stopLiveImeiScanner()" style="flex:1; background:#ef4444; color:#ffffff; border:none; padding:11px; border-radius:13px; font-size:13.5px; font-weight:600; cursor:pointer;">
+      ✕ ปิดกล้อง
+    </button>
+  </div>
+</div>
 
 <script>
-  (function () {
-    var TARGET_URL = "https://script.google.com/macros/s/AKfycbzZMbkkt-aklilXLKToDAciLOV04gNgHqvVwqqBqS0D3EyxP0pWB5pf7cwaaHfgY2CK9Q/exec";
-    
-    var loader = document.getElementById('loader');
-    var wrap   = document.getElementById('frameWrap');
-    var frame  = document.getElementById('appFrame');
-    var OVERLAP = 40;
-    var done = false;
+  // ==============================================================================================
+  // ⭐️ ตั้งค่าการเชื่อมต่อ GitHub Pages <-> Google Apps Script API & LINE LIFF ⭐️
+  // ==============================================================================================
+  const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzZMbkkt-aklilXLKToDAciLOV04gNgHqvVwqqBqS0D3EyxP0pWB5pf7cwaaHfgY2CK9Q/exec";
+  const LIFF_ID     = "2012196654-Dp9UypiM";
+  const SESSION_STORAGE_KEY = "jaymart_mdm_session_v1";
+  const SESSION_TTL_MS = 6 * 60 * 60 * 1000; // 6 ชั่วโมง
+  const OTP_RESEND_COOLDOWN_SEC = 60;
 
-    function hideLoader() {
-      if (done) return;
-      done = true;
-      loader.classList.add('hide');
-      setTimeout(function () { loader.style.display = 'none'; }, 500);
+  let urlParams = new URLSearchParams(window.location.search);
+  let URL_PARAM_REF = urlParams.get("ref") || "";
+  let URL_PARAM_ROW = urlParams.get("row") || "";
+  let URL_PARAM_STAFF = urlParams.get("staff") || "";
+
+  let CURRENT_MODE = 'CUSTOMER';
+  let CURRENT_DEVICE = 'iPhone';
+  let PRODUCTS_LOADED = false;
+  let IS_SUBMITTING = false;
+  let GLOBAL_DATA = {
+    products: [],
+    staffList: [],
+    pendingCases: [],
+    pendingStaffList: [],
+    isAdmin: false
+  };
+  let CURRENT_PROCESS_CASE = null;
+  let IMG_ITEM_9_SRC = null;
+  let IS_STAFF_VIEW = false;
+  let LIFF_READY = false;
+
+  // ==============================================================================================
+  // ⭐️ Security & Validation Helpers ⭐️
+  // ==============================================================================================
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function isValidThaiIdCard(id) {
+    if (!/^\d{13}$/.test(id)) return false;
+    let sum = 0;
+    for (let i = 0; i < 12; i++) {
+      sum += parseInt(id.charAt(i), 10) * (13 - i);
+    }
+    const checkDigit = (11 - (sum % 11)) % 10;
+    return checkDigit === parseInt(id.charAt(12), 10);
+  }
+
+  function isValidEmail(email) {
+    return /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(String(email || '').trim());
+  }
+
+  function isIpadMode() {
+    return String(CURRENT_DEVICE || '').toLowerCase().includes('ipad');
+  }
+
+  // ==============================================================================================
+  // ⭐️ API Helper (สื่อสารกับ GAS doPost ผ่าน fetch) ⭐️
+  // ==============================================================================================
+  const MEMORY_STORAGE_FALLBACK = {};
+  function safeStorageGet(key) {
+    try { return window.localStorage.getItem(key); } catch (e) { return MEMORY_STORAGE_FALLBACK[key] || null; }
+  }
+  function safeStorageSet(key, val) {
+    MEMORY_STORAGE_FALLBACK[key] = String(val);
+    try { window.localStorage.setItem(key, String(val)); } catch (e) {}
+  }
+  function safeStorageRemove(key) {
+    delete MEMORY_STORAGE_FALLBACK[key];
+    try { window.localStorage.removeItem(key); } catch (e) {}
+  }
+
+  function getStoredSession() {
+    try {
+      const raw = safeStorageGet(SESSION_STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !parsed.sessionToken || !parsed.expiresAt || Date.now() > parsed.expiresAt) {
+        safeStorageRemove(SESSION_STORAGE_KEY);
+        return null;
+      }
+      return parsed;
+    } catch (e) {
+      safeStorageRemove(SESSION_STORAGE_KEY);
+      return null;
+    }
+  }
+
+  function saveStoredSession(sessionObj) {
+    safeStorageSet(SESSION_STORAGE_KEY, JSON.stringify({
+      sessionToken: sessionObj.sessionToken,
+      staffName: sessionObj.staffName,
+      staffId: sessionObj.staffId,
+      isAdmin: Boolean(sessionObj.isAdmin),
+      expiresAt: Date.now() + SESSION_TTL_MS
+    }));
+  }
+
+  function clearStoredSession() {
+    safeStorageRemove(SESSION_STORAGE_KEY);
+  }
+
+  async function callGasApi(action, payload = {}) {
+    const session = getStoredSession();
+    const bodyData = {
+      action: action,
+      ...payload
+    };
+    if (session && session.sessionToken && !bodyData.sessionToken) {
+      bodyData.sessionToken = session.sessionToken;
     }
 
-    // กำหนด URL ผ่าน JS เพื่อเลี่ยงปัญหาการบล็อกจังหวะเรนเดอร์แรก
-    window.addEventListener('DOMContentLoaded', function() {
-      frame.src = TARGET_URL;
+    const res = await fetch(GAS_API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(bodyData)
     });
 
-    frame.addEventListener('load', function () {
-      setTimeout(hideLoader, 400);
-    });
-
-    setTimeout(hideLoader, 15000);   // ซ่อน loader อัตโนมัติใน 15 วินาที
-
-    // ปรับความสูงป้องกันจอล้นบนมือถือ
-    function fixHeight() {
-      var h = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
-      wrap.style.height  = h + 'px';
-      frame.style.height = (h + OVERLAP) + 'px';
+    if (!res.ok) {
+      throw new Error("HTTP Error " + res.status);
     }
-    window.addEventListener('resize', fixHeight);
-    if (window.visualViewport) window.visualViewport.addEventListener('resize', fixHeight);
-    window.addEventListener('orientationchange', function () { setTimeout(fixHeight, 300); });
-    fixHeight();
+    const json = await res.json();
+    if (json && json.unauthorized) {
+      clearStoredSession();
+    }
+    return json;
+  }
 
-    document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
-  })();
+  // ==============================================================================================
+  // ⭐️ Initialization (LIFF + Session + Catalog) ⭐️
+  // ==============================================================================================
+  async function initLiffSafe() {
+    try {
+      if (typeof liff !== 'undefined' && LIFF_ID) {
+        await liff.init({ liffId: LIFF_ID });
+        LIFF_READY = true;
+      }
+    } catch (err) {
+      console.warn("LIFF init skipped/failed (normal outside LINE):", err);
+    }
+  }
+
+  function getTodayThaiDateStr() {
+    const now = new Date();
+    const day = String(now.getDate()).padStart(2, '0');
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    let year = now.getFullYear();
+    if (year < 2400) year += 543;
+    return `${day}/${month}/${year}`;
+  }
+
+  function setCustomerTodayDate() {
+    const dateInput = document.getElementById('custDate');
+    if (dateInput) {
+      dateInput.value = getTodayThaiDateStr();
+    }
+  }
+
+  function updateNoticeNoteDesc(deviceType) {
+    const dName = escapeHtml(deviceType || 'iPhone');
+    const el = document.getElementById('noticeNoteDesc');
+    if (el) {
+      el.innerHTML = `ตัวเครื่องจะแสดงข้อความ <span class="notice-note-highlight">“${dName} เครื่องนี้ถูกจัดการจากระยะไกล”</span> บนหน้าจอ Lock Screen และ <span class="notice-note-highlight">“${dName} เครื่องนี้ถูกกำกับดูแลและจัดการโดย (ชื่อบริษัทผู้ให้บริการ)”</span> บนหน้าจอการตั้งค่า ตลอดระยะเวลาผ่อนชำระ ข้อความนี้จะหายไปก็ต่อเมื่อลูกค้าผ่อนชำระครบทุกงวดหรือปิดสัญญาแล้วเท่านั้น`;
+    }
+  }
+
+  function getTermsConfig(deviceType) {
+    const dName = deviceType || 'iPhone';
+    const isPad = dName.toLowerCase().includes('ipad');
+
+    const clause4Content = isPad
+      ? `หากข้าพเจ้าผิดนัดชำระค่างวดงวดใดงวดหนึ่ง หรือกระทำผิดเงื่อนไขของสัญญา บริษัทหรือผู้ให้บริการสินเชื่อมีสิทธิ์ดำเนินการตามสัญญา ซึ่งอาจรวมถึง<span class="highlight-red">การล็อกเครื่องผ่านระบบ MDM และ/หรือ การจำกัดการใช้งานบางส่วนหรือทั้งหมดของอุปกรณ์</span> นอกจากนั้น หากลูกค้าผิดนัดชำระคืนค่าเช่าซื้องวดใดงวดหนึ่งตามสัญญาเช่าซื้อ จนอุปกรณ์ถูกระงับการใช้งาน เมื่อผู้เช่าซื้อชำระค่าเช่าซื้อที่ค้างชำระตามสัญญาเช่าซื้อแล้ว <span class="highlight-red">ไอคอน (Icon) ของแอปพลิเคชันต่าง ๆ ในเครื่อง จะถูกจัดเรียงใหม่ทุกครั้ง</span>`
+      : `หากข้าพเจ้าผิดนัดชำระค่างวดงวดใดงวดหนึ่ง หรือกระทำผิดเงื่อนไขของสัญญา บริษัทหรือผู้ให้บริการสินเชื่อมีสิทธิ์ดำเนินการตามสัญญา ซึ่งอาจรวมถึง<span class="highlight-red">การล็อกเครื่องผ่านระบบ MDM และ/หรือ การจำกัดการใช้งานบางส่วนหรือทั้งหมดของอุปกรณ์</span>`;
+
+    return [
+      { id: 1, title: `1. ระบบ MDM และการแสดงผลบนหน้าจอ`, text: `เครื่อง ${dName} ที่ซื้อภายใต้โครงการนี้เป็นเครื่องที่อยู่ภายใต้ระบบ MDM (Mobile Device Management) ซึ่งจะมีคำว่า <span class="highlight-red">“${dName} เครื่องนี้ถูกจัดการจากระยะไกล”</span> บนหน้าจอ Lock Screen และ <span class="highlight-red">“${dName} เครื่องนี้ถูกกำกับดูแลและจัดการโดย (ชื่อบริษัทผู้ให้บริการ)”</span> บนหน้าจอการตั้งค่า ตลอดระยะเวลาผ่อนชำระ` },
+      { id: 2, title: `2. ข้อจำกัดของเครื่องภายใต้โครงการนี้`, text: `ข้าพเจ้ารับทราบข้อจำกัดของเครื่องภายใต้โครงการนี้ ได้แก่ <span class="highlight-red">ไม่ได้รับกล่อง ${dName}</span>, <span class="highlight-red">ไม่สามารถโอนย้ายข้อมูล/แอปพลิเคชันผ่านพอร์ต USB และ/หรือโคลนข้อมูลผ่าน iTunes ได้</span>, <span class="highlight-red">ไม่สามารถใช้งาน Find My</span> และ<span class="highlight-red">ไม่สามารถใช้งาน VPN ได้</span>` },
+      { id: 3, title: `3. การผ่อนชำระตรงตามกำหนด และการปลดระบบ MDM`, text: `หากข้าพเจ้าผ่อนชำระตรงตามกำหนด และปฏิบัติตามเงื่อนไขของบริษัทครบถ้วน อุปกรณ์จะสามารถใช้งานได้ตามปกติ และเมื่อชำระค่างวดครบตามสัญญา บริษัทจะดำเนินการปลด MDM ตามเงื่อนไขที่กำหนด ภายหลังจากการปลด MDM ลูกค้า<span class="highlight-red">ต้องทำการล้างเครื่อง</span>เพื่อลบคำว่า “${dName} เครื่องนี้ถูกจัดการจากระยะไกล” ออกไป โดยลูกค้า<span class="highlight-red">จะไม่สามารถใช้ข้อมูลที่สำรองไว้มา Restore ได้</span>` },
+      { id: 4, title: `4. กรณีผิดนัดชำระ หรือผิดเงื่อนไขของสัญญา`, text: clause4Content },
+      { id: 5, title: `5. ข้อห้ามการแก้ไขดัดแปลงระบบ และค่าปรับในการปลดล็อก`, text: `ข้าพเจ้าจะไม่ดำเนินการ หรือให้บุคคลอื่นดำเนินการปลด ลบ แก้ไข ดัดแปลง หรือหลีกเลี่ยงระบบ MDM รวมถึงโปรแกรมต่างๆ ที่ไม่ถูกต้องตามนโยบายของผู้ให้สินเชื่อ หากการกระทำดังกล่าวทำให้เครื่องติดล็อก ข้าพเจ้ายินยอมชำระค่าปรับในการปลดล็อก<span class="highlight-red" style="font-size:16px;">จำนวน 1,000 บาท (หนึ่งพันบาทถ้วน)</span>` },
+      { id: 6, title: `6. ข้อจำกัดความรับผิดชอบต่อความเสียหายและการสูญหายของข้อมูล`, text: `บริษัทจะไม่รับผิดชอบต่อความเสียหายที่เกิดขึ้นจากการแก้ไข ดัดแปลง Jailbreak หรือการดำเนินการใดๆ ที่ทำให้ระบบ MDM ไม่สามารถทำงานได้ รวมถึงบริษัท<span class="highlight-red">จะไม่รับผิดชอบต่อการสูญเสียข้อมูล</span>ที่เกิดจากการทำงานที่ผิดพลาดของระบบ MDM อันเป็นผลให้ข้อมูลที่อยู่ในอุปกรณ์ข้างต้นสูญหายไป` },
+      { id: 7, title: `7. การห้ามโอนสิทธิการครอบครองอุปกรณ์`, text: `ข้าพเจ้ารับทราบว่า<span class="highlight-red">ข้าพเจ้าไม่สามารถโอนสิทธิการครอบครองอุปกรณ์ให้ผู้อื่น</span>ก่อนจะผ่อนชำระเสร็จสิ้น และหากเกิดเหตุการณ์ที่ทำให้ข้าพเจ้าสูญเสียการครอบครองอุปกรณ์ดังกล่าว ข้าพเจ้ายังคงมีหน้าที่รับผิดชอบในการผ่อนชำระตามสัญญาจนเสร็จสิ้น` },
+      { id: 8, title: `8. การแจ้งราคาสินค้าและการตรวจสอบสภาพสินค้า`, text: `ข้าพเจ้าได้รับแจ้งราคาสินค้า และได้ตรวจสอบสภาพสินค้า รุ่น สี ความจุ และหมายเลข IMEI ก่อนรับสินค้าเรียบร้อยแล้ว` },
+      { id: 9, title: `9. การยืนยันตัวตนและการรับคำอธิบายเงื่อนไข`, text: `ข้าพเจ้าเป็นเจ้าของบัตรประชาชนที่ใช้สมัครสินเชื่อ และ<span class="highlight-red">มาทำรายการด้วยตนเอง</span> และยืนยันว่าได้รับคำอธิบายเกี่ยวกับระบบ MDM และเงื่อนไขการผ่อนชำระจากพนักงานครบถ้วน และไม่มีข้อสงสัย`, isImage: true }
+    ];
+  }
+
+  let TERMS_CONFIG = getTermsConfig('iPhone');
+
+  function buildTerms() {
+    const container = document.getElementById('termsContainer');
+    let html = '';
+    TERMS_CONFIG.forEach(item => {
+      html += `
+        <div class="cond-item">
+          <div class="cond-title-text">${escapeHtml(item.title)}</div>
+          <div class="check-wrapper">
+            <button type="button" class="btn-view" id="btnView-${item.id}" onclick="openTermModal(${item.id})">ดูรายละเอียด</button>
+            <div class="status-badge pending" id="badge-${item.id}" data-checked="false" onclick="openTermModal(${item.id})">
+              <span>⏳</span> รออ่านรายละเอียด
+            </div>
+          </div>
+        </div>`;
+    });
+    container.innerHTML = html;
+  }
+  buildTerms();
+
+  function selectDeviceType(type) {
+    CURRENT_DEVICE = type;
+    TERMS_CONFIG = getTermsConfig(type);
+    buildTerms();
+
+    const navBar = document.getElementById('navBarContainer');
+    if (navBar) {
+      navBar.style.display = 'none';
+      navBar.style.maxWidth = '620px';
+    }
+
+    document.getElementById('formTitle').textContent = `แบบฟอร์มรับทราบเงื่อนไขการผ่อนชำระ ${type} (MDM Lock)`;
+    const introEl = document.getElementById('termsIntroText');
+    if (introEl) introEl.textContent = `ข้าพเจ้าได้รับทราบและเข้าใจเงื่อนไขการซื้อสินค้า ${type} ผ่านโครงการผ่อนชำระดังนี้`;
+    updateNoticeNoteDesc(type);
+
+    updateImeiFieldLabels(type);
+    populateModelDropdown(type);
+
+    changeView('mainFormSection', () => {
+      setCustomerTodayDate();
+      const canvas = document.getElementById('custSigPad');
+      ensureCanvasDimensions(canvas, true);
+    });
+  }
+
+  function updateImeiFieldLabels(deviceType) {
+    const isPad = String(deviceType).toLowerCase().includes('ipad');
+    const labelImei = document.getElementById('labelImei');
+    const custImei = document.getElementById('custImei');
+
+    if (CURRENT_MODE === 'STAFF_PROCESS') {
+      if (isPad) {
+        labelImei.innerHTML = 'หมายเลข IMEI / Serial <span class="field-hint text-red">*ระบุตัวเลข IMEI 15 หลัก หรือ Serial Number</span>';
+        custImei.placeholder = "แตะที่นี่เพื่อพิมพ์ IMEI / Serial หรือกดปุ่มสแกนด้านล่าง...";
+      } else {
+        labelImei.innerHTML = 'หมายเลข IMEI <span class="field-hint text-red">*ระบุตัวเลข 15 หลัก</span>';
+        custImei.placeholder = "แตะที่นี่เพื่อพิมพ์ IMEI 15 หลัก หรือกดปุ่มสแกนด้านล่าง...";
+      }
+    } else {
+      if (isPad) {
+        labelImei.innerHTML = 'หมายเลข IMEI / Serial';
+        custImei.value = "🔒 เฉพาะพนักงานเท่านั้น (IMEI / Serial)";
+      } else {
+        labelImei.innerHTML = 'หมายเลข IMEI';
+        custImei.value = "🔒 เฉพาะพนักงานเท่านั้น";
+      }
+    }
+  }
+
+  function backToDeviceSelect() {
+    const navBar = document.getElementById('navBarContainer');
+    navBar.style.display = 'flex';
+    navBar.style.maxWidth = '560px';
+    document.getElementById('navBtn').style.display = 'flex';
+    document.getElementById('navBtn').textContent = '🔒 สำหรับพนักงานหน้าร้าน';
+    resetToCustomerMode();
+    changeView('deviceSelectSection');
+  }
+
+  function populateModelDropdown(deviceType) {
+    const modelSelect = document.getElementById('custModel');
+    const dLower = (deviceType || 'iphone').toLowerCase();
+
+    if (!PRODUCTS_LOADED) {
+      modelSelect.innerHTML = `<option value="" data-price="0">-- กำลังโหลดรายการ ${escapeHtml(deviceType)} --</option>`;
+      document.getElementById('custPrice').value = '0';
+      return;
+    }
+
+    const filtered = (GLOBAL_DATA.products || []).filter(p => {
+      if (p.device) return String(p.device).toLowerCase() === dLower;
+      const mLower = String(p.model).toLowerCase();
+      if (dLower === 'ipad') return mLower.includes('ipad');
+      return !mLower.includes('ipad');
+    });
+
+    if (filtered.length === 0) {
+      modelSelect.innerHTML = `<option value="" data-price="0">-- ไม่พบรายการ ${escapeHtml(deviceType)} ในระบบชีต --</option>`;
+      document.getElementById('custPrice').value = '0';
+      return;
+    }
+
+    modelSelect.innerHTML = `<option value="" data-price="0">-- เลือกรุ่น ${escapeHtml(deviceType)} --</option>`;
+    filtered.forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p.model;
+      opt.setAttribute('data-price', p.price);
+      opt.textContent = p.model;
+      modelSelect.appendChild(opt);
+    });
+    document.getElementById('custPrice').value = '0';
+  }
+
+  function changeView(targetId, callback) {
+    const allSections = ['deviceSelectSection', 'mainFormSection', 'staffLoginBox', 'staffRegisterBox', 'staffDashboard'];
+    const activeSection = allSections.find(id => {
+      const el = document.getElementById(id);
+      return el && el.style.display === 'block';
+    }) || 'deviceSelectSection';
+
+    if (activeSection === targetId) {
+      if (callback) callback();
+      return;
+    }
+
+    const fromEl = document.getElementById(activeSection);
+    const toEl = document.getElementById(targetId);
+
+    if (!fromEl || !toEl) {
+      if (callback) callback();
+      return;
+    }
+
+    fromEl.style.transition = 'opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1)';
+    toEl.style.transition = 'opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1)';
+
+    fromEl.style.opacity = '0';
+    fromEl.style.transform = 'translateY(-10px)';
+
+    setTimeout(() => {
+      fromEl.style.display = 'none';
+      toEl.style.display = 'block';
+      toEl.style.opacity = '0';
+      toEl.style.transform = 'translateY(10px)';
+      toEl.offsetHeight;
+      toEl.style.opacity = '1';
+      toEl.style.transform = 'translateY(0)';
+
+      const canvases = toEl.querySelectorAll('canvas');
+      canvases.forEach(c => ensureCanvasDimensions(c));
+
+      if (callback) setTimeout(callback, 200);
+    }, 200);
+  }
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    setCustomerTodayDate();
+    setupPad('custSigPad', ctx => custCtx = ctx, 'cust');
+
+    // กด Enter ที่ช่องรหัสพนักงานเพื่อล็อกอินได้ทันที
+    const staffIdInput = document.getElementById('inputStaffId');
+    if (staffIdInput) {
+      staffIdInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          doStaffLogin();
+        }
+      });
+    }
+
+    await initLiffSafe();
+
+    urlParams = new URLSearchParams(window.location.search);
+    URL_PARAM_REF = urlParams.get("ref") || "";
+    URL_PARAM_ROW = urlParams.get("row") || "";
+    URL_PARAM_STAFF = urlParams.get("staff") || "";
+
+    const hasParams = Boolean(URL_PARAM_REF || URL_PARAM_ROW || URL_PARAM_STAFF);
+    if (URL_PARAM_REF || URL_PARAM_ROW) {
+      IS_STAFF_VIEW = true;
+      window.redirectAfterLogin = { ref: URL_PARAM_REF, row: URL_PARAM_ROW };
+    } else if (URL_PARAM_STAFF) {
+      IS_STAFF_VIEW = true;
+    }
+
+    // ตรวจสอบ Session ที่ค้างไว้ (อายุ 6 ชั่วโมง)
+    const savedSession = getStoredSession();
+    if (savedSession) {
+      try {
+        const res = await callGasApi("verifySession", { sessionToken: savedSession.sessionToken });
+        if (res.success) {
+          handleStaffAuthSuccess(res, savedSession.staffId, true);
+        } else {
+          clearStoredSession();
+          if (hasParams) showLoginBox();
+        }
+      } catch (e) {
+        if (hasParams) showLoginBox();
+      }
+    } else if (hasParams) {
+      showLoginBox();
+    }
+
+    // โหลดเฉพาะรายการรุ่นสินค้า (ไม่โหลดรายชื่อพนักงาน)
+    callGasApi("getInitialData").then(res => {
+      PRODUCTS_LOADED = true;
+      if (res && res.success && res.products) {
+        GLOBAL_DATA.products = res.products;
+      }
+      if (CURRENT_MODE === 'CUSTOMER') {
+        populateModelDropdown(CURRENT_DEVICE);
+      }
+    }).catch(err => {
+      PRODUCTS_LOADED = true;
+      console.error('getInitialData failed:', err);
+      if (CURRENT_MODE === 'CUSTOMER') {
+        populateModelDropdown(CURRENT_DEVICE);
+      }
+    });
+
+    // โหลดภาพข้อ 9 แบบ async
+    callGasApi("getItem9Image").then(res => {
+      if (res && res.success && typeof res.image === 'string' && res.image.startsWith("data:")) {
+        IMG_ITEM_9_SRC = res.image;
+        const swalImg = document.getElementById('swalImgItem9');
+        if (swalImg) {
+          swalImg.src = res.image;
+          swalImg.style.display = 'block';
+          const loader = document.getElementById('swalImgLoader');
+          if (loader) loader.style.display = 'none';
+        }
+      }
+    }).catch(err => console.error('getItem9Image failed:', err));
+  });
+
+  document.getElementById('custModel').addEventListener('change', function() {
+    const opt = this.options[this.selectedIndex];
+    document.getElementById('custPrice').value = opt && opt.getAttribute('data-price') ? Number(opt.getAttribute('data-price')).toLocaleString() : '0';
+  });
+
+  function openTermModal(id) {
+    if (CURRENT_MODE === 'STAFF_PROCESS') return;
+    const item = TERMS_CONFIG.find(t => t.id === id);
+    if (!item) return;
+    const badge = document.getElementById(`badge-${id}`);
+    const isAlreadyChecked = badge.getAttribute('data-checked') === 'true';
+
+    let htmlContent = `<div class="term-modal-body">${item.text}</div>`;
+
+    if (item.isImage) {
+      if (IMG_ITEM_9_SRC) {
+        htmlContent += `<div style="margin-top:15px; text-align:center;"><img src="${IMG_ITEM_9_SRC}" style="width:100%; border-radius:12px; border:1px solid #cbd5e1; box-shadow:0 4px 15px rgba(0,0,0,0.05);"></div>`;
+      } else {
+        htmlContent += `
+          <div style="margin-top:15px; text-align:center;">
+            <div id="swalImgLoader" style="font-size:13.5px; color:#94a3b8; padding:20px; background:#f8fafc; border-radius:12px; border:1px dashed #cbd5e1;">
+              ⏳ กำลังโหลดรูปภาพประกาศ...
+            </div>
+            <img id="swalImgItem9" src="" style="width:100%; border-radius:12px; border:1px solid #cbd5e1; box-shadow:0 4px 15px rgba(0,0,0,0.05); display:none;">
+          </div>`;
+      }
+    }
+
+    if (isAlreadyChecked) {
+      Swal.fire({ title: item.title, html: htmlContent, confirmButtonColor: '#dc2626', confirmButtonText: 'ปิดหน้าต่าง', allowOutsideClick: false });
+      return;
+    }
+
+    let timer;
+    Swal.fire({
+      title: item.title,
+      html: htmlContent,
+      showCancelButton: false,
+      confirmButtonColor: '#dc2626',
+      allowOutsideClick: false,
+      didOpen: () => {
+        Swal.disableButtons();
+        const btn = Swal.getConfirmButton();
+        let left = 5;
+        btn.textContent = `กรุณาอ่านเงื่อนไข (${left})`;
+        timer = setInterval(() => {
+          left--;
+          btn.textContent = `กรุณาอ่านเงื่อนไข (${left})`;
+          if (left <= 0) {
+            clearInterval(timer);
+            Swal.enableButtons();
+            btn.style.backgroundColor = '#10b981';
+            btn.textContent = 'รับทราบและตกลง';
+          }
+        }, 1000);
+      },
+      willClose: () => clearInterval(timer)
+    }).then(res => {
+      if (res.isConfirmed) {
+        badge.className = 'status-badge checked';
+        badge.innerHTML = '<span>&#10003;</span> รับทราบแล้ว';
+        badge.setAttribute('data-checked', 'true');
+      }
+    });
+  }
+
+  const emailInput = document.getElementById('custEmail');
+  const dropdown = document.getElementById('emailDropdown');
+  const domains = ['@gmail.com', '@outlook.com', '@outlook.co.th', '@hotmail.com', '@hotmail.co.th', '@icloud.com', '@yahoo.com', '@yahoo.co.th'];
+
+  emailInput.addEventListener('input', function() {
+    const val = this.value;
+    dropdown.innerHTML = '';
+    if (!val || val.includes('@')) { dropdown.style.display = 'none'; return; }
+    domains.forEach(d => {
+      const div = document.createElement('div');
+      div.className = 'dropdown-item';
+      div.textContent = val + d;
+      div.onclick = () => { emailInput.value = val + d; dropdown.style.display = 'none'; };
+      dropdown.appendChild(div);
+    });
+    dropdown.style.display = 'block';
+  });
+  document.addEventListener('click', e => { if (e.target !== emailInput) dropdown.style.display = 'none'; });
+
+  let custCtx, staffCtx, regStaffCtx;
+  let custSigDrawn = false;
+  let staffSigDrawn = false;
+  let regStaffSigDrawn = false;
+
+  function ensureCanvasDimensions(canvas, force = false) {
+    if (!canvas) return;
+    if (!force && canvas.width > 0 && canvas.height > 0) return;
+
+    const parent = canvas.parentElement;
+    const rect = canvas.getBoundingClientRect();
+    const parentRect = parent ? parent.getBoundingClientRect() : null;
+
+    let width = rect.width || (parentRect ? parentRect.width : 0) || (parent ? parent.clientWidth : 0);
+    if (!width || width <= 0) {
+      const card = canvas.closest('.glass-card');
+      width = card ? card.clientWidth - 50 : 0;
+    }
+    if (!width || width <= 0) width = Math.min(window.innerWidth - 40, 560);
+    if (!width || width <= 0) width = 340;
+
+    let height = rect.height || (parentRect ? parentRect.height : 0) || (parent ? parent.clientHeight : 0) || 170;
+
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.max(Math.round(width * dpr), 300);
+    canvas.height = Math.max(Math.round(height * dpr), 150);
+
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineWidth = 3.5;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#2c3e50';
+  }
+
+  function getCompressedCanvasData(canvasId) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return "";
+    if (canvas.width <= 0 || canvas.height <= 0) ensureCanvasDimensions(canvas);
+    try {
+      const tempCanvas = document.createElement('canvas');
+      tempCanvas.width = 250;
+      tempCanvas.height = 125;
+      const tempCtx = tempCanvas.getContext('2d');
+      if (!tempCtx) return "";
+      tempCtx.drawImage(canvas, 0, 0, tempCanvas.width, tempCanvas.height);
+      return tempCanvas.toDataURL('image/png');
+    } catch (err) {
+      try { return canvas.toDataURL ? canvas.toDataURL('image/png') : ""; } catch (e) { return ""; }
+    }
+  }
+
+  function setupPad(id, cb, type) {
+    const canvas = document.getElementById(id);
+    if (!canvas) return;
+    ensureCanvasDimensions(canvas, true);
+    const ctx = canvas.getContext('2d');
+
+    // ป้องกันการผูก Event Listener ซ้อนเมื่อเปิดเคสหรือหน้าลงทะเบียนซ้ำ
+    if (canvas.dataset.padInitialized === 'true') {
+      if (cb) cb(ctx);
+      return;
+    }
+    canvas.dataset.padInitialized = 'true';
+
+    let isDrawing = false;
+    let lastPoint = { x: 0, y: 0 };
+
+    const getPos = e => {
+      const r = canvas.getBoundingClientRect();
+      const clientX = (e.touches && e.touches.length > 0) ? e.touches[0].clientX : e.clientX;
+      const clientY = (e.touches && e.touches.length > 0) ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - r.left, y: clientY - r.top };
+    };
+
+    const startDrawing = e => {
+      ensureCanvasDimensions(canvas);
+      const drawCtx = canvas.getContext('2d');
+      isDrawing = true;
+      lastPoint = getPos(e);
+      drawCtx.beginPath();
+      drawCtx.moveTo(lastPoint.x, lastPoint.y);
+      drawCtx.lineTo(lastPoint.x + 0.1, lastPoint.y + 0.1);
+      drawCtx.stroke();
+      if (type === 'cust') custSigDrawn = true;
+      else if (type === 'staff') staffSigDrawn = true;
+      else if (type === 'regStaff') regStaffSigDrawn = true;
+    };
+
+    const moveDrawing = e => {
+      if (!isDrawing) return;
+      const drawCtx = canvas.getContext('2d');
+      const currentPoint = getPos(e);
+      const midPoint = { x: (lastPoint.x + currentPoint.x) / 2, y: (lastPoint.y + currentPoint.y) / 2 };
+      drawCtx.quadraticCurveTo(lastPoint.x, lastPoint.y, midPoint.x, midPoint.y);
+      drawCtx.stroke();
+      lastPoint = currentPoint;
+    };
+
+    const stopDrawing = () => { isDrawing = false; };
+
+    canvas.addEventListener('mousedown', startDrawing);
+    canvas.addEventListener('mousemove', moveDrawing);
+    canvas.addEventListener('mouseup', stopDrawing);
+    canvas.addEventListener('mouseleave', stopDrawing);
+
+    canvas.addEventListener('touchstart', e => { e.preventDefault(); startDrawing(e); }, { passive: false });
+    canvas.addEventListener('touchmove', e => { e.preventDefault(); moveDrawing(e); }, { passive: false });
+    canvas.addEventListener('touchend', stopDrawing);
+    canvas.addEventListener('touchcancel', stopDrawing);
+
+    if (cb) cb(ctx);
+  }
+
+  function clearPad(type) {
+    const canvas = document.getElementById(`${type}SigPad`);
+    if (!canvas) return;
+    const ctx = (type === 'cust' ? custCtx : type === 'staff' ? staffCtx : regStaffCtx) || canvas.getContext('2d');
+    if (ctx) {
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.restore();
+    }
+
+    if (type === 'cust') custSigDrawn = false;
+    else if (type === 'staff') {
+      staffSigDrawn = false;
+      const saveCheck = document.getElementById('saveSigCheck');
+      if (saveCheck && saveCheck.checked) safeStorageRemove('jaymart_staff_saved_sig');
+    }
+    else if (type === 'regStaff') regStaffSigDrawn = false;
+  }
+
+  function toggleSaveSig() {
+    safeStorageSet('jaymart_staff_save_check', document.getElementById('saveSigCheck').checked);
+  }
+
+  // ==============================================================================================
+  // ⭐️ Submit Form (Customer / Staff Process) ⭐️
+  // ==============================================================================================
+  document.getElementById('mainForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    if (IS_SUBMITTING) return;
+
+    if (CURRENT_MODE === 'CUSTOMER') {
+      const custNameVal = document.getElementById('custName').value.trim();
+      if (!custNameVal) return Swal.fire({ icon: 'warning', title: 'ข้อมูลไม่ครบ', text: 'กรุณาระบุชื่อและนามสกุลจริงของลูกค้าครับ', confirmButtonColor: '#dc2626' });
+
+      const idCardVal = document.getElementById('custCard').value.trim();
+      if (!/^\d{13}$/.test(idCardVal)) {
+        return Swal.fire({ icon: 'warning', title: 'เลขบัตรประชาชนไม่ครบ', text: 'กรุณาระบุเลขประจำตัวประชาชนให้ครบ 13 หลัก (เฉพาะตัวเลข) ครับ', confirmButtonColor: '#dc2626' });
+      }
+      if (!isValidThaiIdCard(idCardVal)) {
+        return Swal.fire({ icon: 'warning', title: 'เลขบัตรประชาชนไม่ถูกต้อง', text: 'กรุณาตรวจสอบเลขประจำตัวประชาชน 13 หลักอีกครั้งครับ (เลขหลักตรวจสอบไม่ถูกต้อง)', confirmButtonColor: '#dc2626' });
+      }
+
+      const phoneVal = document.getElementById('custPhone').value.trim();
+      if (!/^\d{10}$/.test(phoneVal)) return Swal.fire({ icon: 'warning', title: 'เบอร์โทรศัพท์ไม่ครบ', text: 'กรุณาระบุเบอร์โทรศัพท์ติดต่อให้ครบ 10 หลัก (เฉพาะตัวเลข) ครับ', confirmButtonColor: '#dc2626' });
+
+      const custEmailVal = document.getElementById('custEmail').value.trim();
+      if (!isValidEmail(custEmailVal)) {
+        return Swal.fire({ icon: 'warning', title: 'อีเมลไม่ถูกต้อง', text: 'กรุณาระบุรูปแบบอีเมลให้ถูกต้อง (เช่น example@gmail.com) เพื่อใช้รับ OTP และสัญญา PDF ครับ', confirmButtonColor: '#dc2626' });
+      }
+
+      const modelVal = document.getElementById('custModel').value;
+      if (!modelVal) return Swal.fire({ icon: 'warning', title: 'กรุณาเลือกรุ่นสินค้า', text: 'กรุณาเลือกรายการรุ่นสินค้าที่ต้องการผ่อนชำระครับ', confirmButtonColor: '#dc2626' });
+
+      let allChecked = true;
+      for (let i = 1; i <= 9; i++) {
+        const b = document.getElementById(`badge-${i}`);
+        if (!b || b.getAttribute('data-checked') !== 'true') allChecked = false;
+      }
+      if (!allChecked) return Swal.fire({ icon: 'warning', title: 'อ่านเงื่อนไขไม่ครบ', text: 'กรุณากดดูรายละเอียดและรับทราบเงื่อนไขให้ครบทั้ง 9 ข้อครับ', confirmButtonColor: '#dc2626' });
+
+      if (!custSigDrawn) return Swal.fire({ icon: 'warning', title: 'กรุณาเซ็นชื่อ', text: 'รบกวนลงลายเซ็นในกรอบด้านล่างด้วยครับ', confirmButtonColor: '#dc2626' });
+
+      const compressedSig = getCompressedCanvasData('custSigPad');
+      const opt = document.getElementById('custModel').options[document.getElementById('custModel').selectedIndex];
+      const custDateVal = document.getElementById('custDate').value.trim() || getTodayThaiDateStr();
+
+      const formData = {
+        dateTh: custDateVal,
+        fullName: custNameVal,
+        idCard: idCardVal,
+        phone: phoneVal,
+        email: custEmailVal,
+        model: modelVal,
+        device: CURRENT_DEVICE,
+        price: opt ? opt.getAttribute('data-price') : 0,
+        signature: compressedSig
+      };
+
+      promptEmailOtpVerification(custEmailVal, custNameVal, formData);
+    }
+    else if (CURRENT_MODE === 'STAFF_PROCESS') {
+      const imei = document.getElementById('custImei').value.trim().toUpperCase();
+      const staffName = document.getElementById('procStaffSelect').value;
+      const custEmail = document.getElementById('custEmail').value.trim();
+      const curDateTh = document.getElementById('custDate').value.trim() || (CURRENT_PROCESS_CASE ? CURRENT_PROCESS_CASE.dateTh : getTodayThaiDateStr());
+
+      const isPad = isIpadMode();
+      if (!isPad && !/^\d{15}$/.test(imei)) {
+        return Swal.fire({ icon: 'warning', title: 'IMEI ไม่ถูกต้อง', text: 'กรุณาระบุตัวเลข IMEI เครื่อง iPhone ให้ครบถ้วน 15 หลักครับ', confirmButtonColor: '#dc2626' });
+      }
+      if (isPad && (!imei || imei.length < 8)) {
+        return Swal.fire({ icon: 'warning', title: 'IMEI / Serial ไม่ถูกต้อง', text: 'กรุณาระบุตัวเลข IMEI หรือหมายเลขเครื่อง Serial ให้ถูกต้องครับ', confirmButtonColor: '#dc2626' });
+      }
+      if (!staffName) return Swal.fire({ icon: 'warning', title: 'กรุณาเลือกชื่อพนักงาน', confirmButtonColor: '#dc2626' });
+      if (!isValidEmail(custEmail)) return Swal.fire({ icon: 'warning', title: 'กรุณาระบุอีเมลลูกค้าให้ถูกต้อง', confirmButtonColor: '#dc2626' });
+      if (!staffSigDrawn) return Swal.fire({ icon: 'warning', title: 'กรุณาเซ็นชื่อพนักงาน', confirmButtonColor: '#dc2626' });
+
+      const compressedSig = getCompressedCanvasData('staffSigPad');
+      if (document.getElementById('saveSigCheck').checked) {
+        safeStorageSet('jaymart_staff_saved_sig', compressedSig);
+      }
+
+      IS_SUBMITTING = true;
+      const submitBtn = document.getElementById('mainSubmitBtn');
+      if (submitBtn) submitBtn.disabled = true;
+
+      Swal.fire({ title: 'กำลังส่งอีเมลสัญญา...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+      const payload = {
+        ...CURRENT_PROCESS_CASE,
+        dateTh: curDateTh,
+        imei: imei,
+        email: custEmail,
+        staffName: staffName,
+        staffSig: compressedSig
+      };
+
+      try {
+        const res = await callGasApi("submitStaffForm", { data: payload });
+        Swal.hideLoading();
+        if (res.success) {
+          Swal.fire({
+            icon: 'success',
+            title: 'ส่งเอกสารสำเร็จ!',
+            text: 'ระบบจัดส่งสัญญา PDF เข้าอีเมลลูกค้าเรียบร้อยแล้วครับ',
+            confirmButtonColor: '#dc2626'
+          }).then(() => {
+            GLOBAL_DATA.pendingCases = GLOBAL_DATA.pendingCases.filter(c => c.rowIndex !== CURRENT_PROCESS_CASE.rowIndex);
+            backToDash();
+            renderPendingCases();
+          });
+        } else if (res.unauthorized) {
+          Swal.fire({ icon: 'warning', title: 'เซสชันหมดอายุ', text: res.message, confirmButtonColor: '#dc2626' }).then(() => doStaffLogout());
+        } else {
+          Swal.fire({ icon: 'error', title: 'ส่งเอกสารไม่สำเร็จ', text: res.message, confirmButtonColor: '#dc2626' });
+        }
+      } catch (err) {
+        Swal.hideLoading();
+        Swal.fire({ icon: 'error', title: 'ระบบขัดข้อง', text: err.message || String(err), confirmButtonColor: '#dc2626' });
+      } finally {
+        IS_SUBMITTING = false;
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    }
+  });
+
+  // ==============================================================================================
+  // ⭐️ Staff Login, Registration, Dashboard & Admin Bell ⭐️
+  // ==============================================================================================
+  function toggleView() {
+    IS_STAFF_VIEW = !IS_STAFF_VIEW;
+    if (IS_STAFF_VIEW) {
+      document.getElementById('navBarContainer').style.display = 'flex';
+      document.getElementById('navBtn').style.display = 'flex';
+
+      const savedSession = getStoredSession();
+      if (savedSession) {
+        Swal.fire({ title: 'กำลังตรวจสอบสิทธิ์...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+        callGasApi("verifySession", { sessionToken: savedSession.sessionToken }).then(res => {
+          Swal.close();
+          if (res.success) {
+            handleStaffAuthSuccess(res, savedSession.staffId, true);
+          } else {
+            showLoginBox();
+          }
+        }).catch(() => {
+          Swal.close();
+          showLoginBox();
+        });
+        return;
+      }
+      showLoginBox();
+      document.getElementById('navBtn').textContent = '👤 กลับหน้าเลือกอุปกรณ์';
+    } else {
+      backToDeviceSelect();
+    }
+  }
+
+  async function refreshStaffDashboard() {
+    const savedSession = getStoredSession();
+    if (!savedSession) {
+      doStaffLogout();
+      return;
+    }
+    Swal.fire({ title: 'กำลังอัปเดตคิวงาน...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    try {
+      const res = await callGasApi("verifySession", { sessionToken: savedSession.sessionToken });
+      Swal.close();
+      if (res.success) {
+        GLOBAL_DATA.pendingCases = res.pendingCases || [];
+        GLOBAL_DATA.staffList = res.staffList || [];
+        GLOBAL_DATA.pendingStaffList = res.pendingStaffList || [];
+        GLOBAL_DATA.isAdmin = Boolean(res.isAdmin);
+        updateAdminBellUI();
+        renderPendingCases();
+        Swal.mixin({ toast: true, position: 'top', showConfirmButton: false, timer: 1800 })
+          .fire({ icon: 'success', title: `อัปเดตคิวงานแล้ว (${GLOBAL_DATA.pendingCases.length} รายการ)` });
+      } else if (res.unauthorized) {
+        Swal.fire({ icon: 'warning', title: 'เซสชันหมดอายุ', text: res.message || 'กรุณาเข้าสู่ระบบใหม่', confirmButtonColor: '#dc2626' }).then(() => doStaffLogout());
+      } else {
+        Swal.fire({ icon: 'error', title: 'อัปเดตไม่สำเร็จ', text: res.message, confirmButtonColor: '#dc2626' });
+      }
+    } catch (err) {
+      Swal.close();
+      Swal.fire({ icon: 'error', title: 'ระบบขัดข้อง', text: err.message || String(err), confirmButtonColor: '#dc2626' });
+    }
+  }
+
+  function showLoginBox() {
+    document.getElementById('navBarContainer').style.display = 'flex';
+    document.getElementById('navBtn').style.display = 'flex';
+    changeView('staffLoginBox', () => {
+      document.getElementById('navBtn').textContent = '👤 กลับหน้าเลือกอุปกรณ์';
+      const inp = document.getElementById('inputStaffId');
+      if (inp) { inp.value = ''; inp.focus(); }
+    });
+  }
+
+  function showRegisterBox(typedId) {
+    document.getElementById('navBarContainer').style.display = 'flex';
+    document.getElementById('navBtn').style.display = 'flex';
+    changeView('staffRegisterBox', () => {
+      document.getElementById('regStaffId').value = typedId || '';
+      document.getElementById('regStaffName').value = '';
+      clearPad('regStaff');
+      setupPad('regStaffSigPad', ctx => regStaffCtx = ctx, 'regStaff');
+    });
+  }
+
+  function updateAdminBellUI() {
+    const bellBtn = document.getElementById('adminBellBtn');
+    const bellBadge = document.getElementById('adminBellBadge');
+    if (!bellBtn || !bellBadge) return;
+
+    if (GLOBAL_DATA.isAdmin) {
+      bellBtn.style.display = 'inline-flex';
+      const count = (GLOBAL_DATA.pendingStaffList || []).length;
+      if (count > 0) {
+        bellBadge.textContent = count;
+        bellBadge.style.display = 'flex';
+      } else {
+        bellBadge.style.display = 'none';
+      }
+    } else {
+      bellBtn.style.display = 'none';
+      bellBadge.style.display = 'none';
+    }
+  }
+
+  function handleStaffAuthSuccess(res, staffId, silent = false) {
+    GLOBAL_DATA.pendingCases = res.pendingCases || [];
+    GLOBAL_DATA.staffList = res.staffList || [];
+    GLOBAL_DATA.pendingStaffList = res.pendingStaffList || [];
+    GLOBAL_DATA.isAdmin = Boolean(res.isAdmin);
+
+    if (res.sessionToken) {
+      saveStoredSession({
+        sessionToken: res.sessionToken,
+        staffName: res.staffName,
+        staffId: staffId,
+        isAdmin: res.isAdmin
+      });
+    }
+
+    if (res.staffSig && typeof res.staffSig === 'string' && res.staffSig.startsWith('data:image')) {
+      safeStorageSet('jaymart_staff_saved_sig', res.staffSig);
+      safeStorageSet('jaymart_staff_save_check', 'true');
+    }
+
+    let redirectIndex = -1;
+    const targetRef = window.redirectAfterLogin ? window.redirectAfterLogin.ref : URL_PARAM_REF;
+    const targetRow = window.redirectAfterLogin ? window.redirectAfterLogin.row : URL_PARAM_ROW;
+
+    if (targetRef) {
+      redirectIndex = GLOBAL_DATA.pendingCases.findIndex(c => c.refId === targetRef);
+    } else if (targetRow) {
+      redirectIndex = GLOBAL_DATA.pendingCases.findIndex(c => String(c.rowIndex) === String(targetRow));
+    }
+    window.redirectAfterLogin = null;
+
+    if (redirectIndex !== -1) {
+      document.getElementById('loggedStaffName').textContent = `👤 ${res.staffName}`;
+      document.getElementById('navBarContainer').style.display = 'flex';
+      document.getElementById('navBtn').style.display = 'flex';
+      document.getElementById('navBtn').textContent = '👤 กลับหน้าเลือกอุปกรณ์';
+      IS_STAFF_VIEW = true;
+      updateAdminBellUI();
+      openProcessCase(redirectIndex);
+    } else {
+      if (targetRef || targetRow) {
+        Swal.fire({ icon: 'info', title: 'ไม่พบคิวงานในระบบ', text: 'คิวงานนี้อาจทำรายการสำเร็จหรือถูกยกเลิกไปแล้วครับ', confirmButtonColor: '#dc2626' });
+      }
+
+      changeView('staffDashboard', () => {
+        document.getElementById('loggedStaffName').textContent = `👤 ${res.staffName}`;
+        document.getElementById('navBarContainer').style.display = 'flex';
+        document.getElementById('navBtn').style.display = 'flex';
+        document.getElementById('navBtn').textContent = '👤 กลับหน้าเลือกอุปกรณ์';
+        IS_STAFF_VIEW = true;
+        updateAdminBellUI();
+        renderPendingCases();
+
+        if (res.alertOverdue && !silent) {
+          Swal.fire({
+            icon: 'warning',
+            title: '⚠️ แจ้งเตือนเคสค้างส่ง!',
+            text: 'มีสัญญาค้างส่งเกิน 3 วัน กรุณาเร่งจัดการด่วนครับ',
+            confirmButtonColor: '#ef4444',
+            confirmButtonText: 'ตกลง'
+          });
+        }
+      });
+    }
+  }
+
+  async function doStaffLogin() {
+    if (IS_SUBMITTING) return;
+    const id = document.getElementById('inputStaffId').value.trim();
+    if (!id) {
+      Swal.fire({ icon: 'warning', title: 'แจ้งเตือน', text: 'กรุณาระบุรหัสพนักงาน', confirmButtonColor: '#dc2626' });
+      return;
+    }
+
+    IS_SUBMITTING = true;
+    const loginBtn = document.getElementById('btnStaffLogin');
+    if (loginBtn) loginBtn.disabled = true;
+
+    Swal.fire({ title: 'ตรวจสอบสิทธิ์และดึงคิวงาน...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+    try {
+      const res = await callGasApi("staffLogin", { staffId: id });
+      Swal.hideLoading();
+      Swal.close();
+
+      if (res.success) {
+        handleStaffAuthSuccess(res, id, false);
+      } else if (res.notFound) {
+        showRegisterBox(res.typedId);
+      } else if (res.pendingApproval) {
+        Swal.fire({ icon: 'info', title: 'รอการอนุมัติ', text: res.message, confirmButtonColor: '#dc2626' });
+      } else {
+        Swal.fire({ icon: 'error', title: 'เข้าสู่ระบบไม่สำเร็จ', text: res.message, confirmButtonColor: '#dc2626' });
+      }
+    } catch (err) {
+      Swal.hideLoading();
+      Swal.close();
+      Swal.fire({ icon: 'error', title: 'ระบบขัดข้อง', text: err.message || String(err), confirmButtonColor: '#dc2626' });
+    } finally {
+      IS_SUBMITTING = false;
+      if (loginBtn) loginBtn.disabled = false;
+    }
+  }
+
+  async function doRegisterSubmit() {
+    if (IS_SUBMITTING) return;
+    const staffId = document.getElementById('regStaffId').value.trim();
+    const name = document.getElementById('regStaffName').value.trim();
+
+    if (!name) return Swal.fire({ icon: 'warning', title: 'ข้อมูลไม่ครบ', text: 'กรุณาระบุชื่อ - นามสกุลจริงของพนักงานครับ', confirmButtonColor: '#dc2626' });
+    if (!regStaffSigDrawn) return Swal.fire({ icon: 'warning', title: 'กรุณาเซ็นชื่อ', text: 'รบกวนลงลายเซ็นพนักงานในกรอบด้านล่างด้วยครับ', confirmButtonColor: '#dc2626' });
+
+    const compressedSig = getCompressedCanvasData('regStaffSigPad');
+    IS_SUBMITTING = true;
+    const regBtn = document.getElementById('btnRegSubmit');
+    if (regBtn) regBtn.disabled = true;
+
+    Swal.fire({ title: 'กำลังส่งคำขอลงทะเบียน...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+    try {
+      const res = await callGasApi("registerNewStaff", { staffId, name, signature: compressedSig });
+      Swal.hideLoading();
+      Swal.close();
+
+      if (res.success) {
+        Swal.fire({
+          icon: 'success',
+          title: 'ส่งคำขอสำเร็จ!',
+          text: res.message || 'กรุณารอ Admin อนุมัติก่อนเข้าใช้งานครับ',
+          confirmButtonColor: '#dc2626'
+        }).then(() => {
+          showLoginBox();
+        });
+      } else {
+        Swal.fire({ icon: 'error', title: 'ไม่สามารถส่งคำขอได้', text: res.message, confirmButtonColor: '#dc2626' });
+      }
+    } catch (err) {
+      Swal.hideLoading();
+      Swal.fire({ icon: 'error', title: 'ระบบขัดข้อง', text: err.message || String(err), confirmButtonColor: '#dc2626' });
+    } finally {
+      IS_SUBMITTING = false;
+      if (regBtn) regBtn.disabled = false;
+    }
+  }
+
+  // ==============================================================================================
+  // ⭐️ Admin Approval Bell Modal ⭐️
+  // ==============================================================================================
+  function openAdminApprovalModal() {
+    if (!GLOBAL_DATA.isAdmin) return;
+    const list = GLOBAL_DATA.pendingStaffList || [];
+
+    if (list.length === 0) {
+      Swal.fire({
+        icon: 'info',
+        title: '🔔 คำขออนุมัติพนักงานใหม่',
+        text: 'ไม่มีคำขอลงทะเบียนพนักงานใหม่ค้างอยู่ครับ',
+        confirmButtonColor: '#dc2626'
+      });
+      return;
+    }
+
+    let html = '<div id="adminApprovalList" style="display:flex; flex-direction:column; gap:12px; max-height:60vh; overflow-y:auto; text-align:left; padding:4px;">';
+    list.forEach(st => {
+      const safeName = escapeHtml(st.name);
+      const safeId = escapeHtml(st.staffId);
+      const sigHtml = (st.sigBase64 && String(st.sigBase64).startsWith('data:image'))
+        ? `<img src="${st.sigBase64}" style="height:48px; border:1px solid #e2e8f0; border-radius:8px; background:#fff; padding:2px; margin-top:6px;">`
+        : '';
+      html += `
+        <div style="border:1px solid #fecdd3; border-radius:14px; padding:12px 14px; background:#fff5f5;">
+          <div style="font-weight:700; color:#0f172a; font-size:15px;">${safeName}</div>
+          <div style="font-size:13px; color:#64748b; margin-top:2px;">รหัสพนักงาน: <b style="color:#dc2626;">${safeId}</b></div>
+          ${sigHtml}
+          <div style="display:flex; gap:8px; margin-top:10px;">
+            <button type="button" class="js-admin-staff-btn" data-staff-id="${safeId}" data-action="approveStaff" style="flex:1; background:#10b981; color:#fff; border:none; padding:8px 10px; border-radius:10px; font-weight:600; font-size:13.5px; cursor:pointer;">✓ อนุมัติ</button>
+            <button type="button" class="js-admin-staff-btn" data-staff-id="${safeId}" data-action="rejectStaff" style="flex:1; background:#ef4444; color:#fff; border:none; padding:8px 10px; border-radius:10px; font-weight:600; font-size:13.5px; cursor:pointer;">✕ ปฏิเสธ</button>
+          </div>
+        </div>
+      `;
+    });
+    html += '</div>';
+
+    Swal.fire({
+      title: `🔔 รออนุมัติ (${list.length} คน)`,
+      html: html,
+      showConfirmButton: true,
+      confirmButtonText: 'ปิดหน้าต่าง',
+      confirmButtonColor: '#64748b',
+      didOpen: () => {
+        document.querySelectorAll('.js-admin-staff-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            handleAdminStaffAction(btn.dataset.staffId, btn.dataset.action);
+          });
+        });
+      }
+    });
+  }
+
+  async function handleAdminStaffAction(targetStaffId, action) {
+    Swal.fire({ title: 'กำลังอัปเดตสถานะ...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    try {
+      const res = await callGasApi(action, { targetStaffId });
+      Swal.hideLoading();
+      if (res.success) {
+        GLOBAL_DATA.staffList = res.staffList || GLOBAL_DATA.staffList;
+        GLOBAL_DATA.pendingStaffList = res.pendingStaffList || [];
+        updateAdminBellUI();
+        Swal.fire({
+          icon: 'success',
+          title: action === 'approveStaff' ? 'อนุมัติพนักงานแล้ว!' : 'ปฏิเสธคำขอแล้ว',
+          timer: 1400,
+          showConfirmButton: false
+        }).then(() => {
+          if (GLOBAL_DATA.pendingStaffList.length > 0) openAdminApprovalModal();
+        });
+      } else {
+        Swal.fire({ icon: 'error', title: 'ผิดพลาด', text: res.message, confirmButtonColor: '#dc2626' });
+      }
+    } catch (err) {
+      Swal.hideLoading();
+      Swal.fire({ icon: 'error', title: 'ระบบขัดข้อง', text: err.message || String(err), confirmButtonColor: '#dc2626' });
+    }
+  }
+
+  function doStaffLogout() {
+    clearStoredSession();
+    GLOBAL_DATA.isAdmin = false;
+    GLOBAL_DATA.pendingCases = [];
+    GLOBAL_DATA.pendingStaffList = [];
+    GLOBAL_DATA.staffList = [];
+    updateAdminBellUI();
+    document.getElementById('inputStaffId').value = '';
+    showLoginBox();
+  }
+
+  function renderPendingCases() {
+    const container = document.getElementById('pendingListContainer');
+    container.innerHTML = '';
+    if (GLOBAL_DATA.pendingCases.length === 0) {
+      container.innerHTML = '<p style="text-align:center; color:#64748b; padding:45px 0; font-size:14.5px;">ไม่มีคิวงานค้างดำเนินการ</p>';
+      return;
+    }
+    GLOBAL_DATA.pendingCases.forEach((c, idx) => {
+      const isOverdue = c.daysPending >= 3;
+      const daysVal = Number(c.daysPending) || 0;
+      container.innerHTML += `
+        <div class="case-card ${isOverdue ? 'overdue' : ''}">
+          ${isOverdue ? `<div class="badge-days">🔥 ค้าง ${daysVal} วัน</div>` : `<div style="position:absolute; top:18px; right:18px; font-size:12px; color:#64748b; font-weight:500;">ค้าง ${daysVal} วัน</div>`}
+          <div style="font-weight:600; font-size:15.5px; color:#1e293b;">${escapeHtml(c.fullName)}</div>
+          <div style="font-size:13.5px; color:#475569; margin:6px 0;">📱 รุ่น: ${escapeHtml(c.model)}</div>
+          <div style="font-size:12px; color:#94a3b8; font-weight:500;">Ref: ${escapeHtml(c.refId)} | วันที่: ${escapeHtml(c.dateTh)}</div>
+          <button type="button" class="btn-process" onclick="openProcessCase(${idx})">ดำเนินการเพื่อลง IMEI</button>
+        </div>`;
+    });
+  }
+
+  // ==============================================================================================
+  // ⭐️ Barcode & OCR IMEI / iPad Serial Scanner ⭐️
+  // ==============================================================================================
+  let liveCodeReader = null;
+  let activeMediaStream = null;
+  let isTorchOn = false;
+  let isScannerLocked = false;
+
+  function playBeepSound() {
+    try {
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(1200, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.12);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.12);
+    } catch (e) {}
+  }
+
+  function extractAppleSerialFromBarcode(rawText) {
+    let cleaned = String(rawText || '').trim().replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+    // บาร์โค้ดกล่อง Apple มักใส่ตัว S นำหน้า Serial 12 หลัก (รวมเป็น 13 หลัก)
+    if (cleaned.length === 13 && cleaned.startsWith('S')) {
+      cleaned = cleaned.slice(1);
+    }
+    if (cleaned.length >= 10 && cleaned.length <= 12 && /[A-Z]/.test(cleaned) && /[0-9]/.test(cleaned)) {
+      return cleaned;
+    }
+    return null;
+  }
+
+  async function startLiveImeiScanner() {
+    const modal = document.getElementById('liveScannerModal');
+    const titleEl = document.getElementById('scannerModalTitle');
+    const isPad = isIpadMode();
+
+    if (titleEl) {
+      titleEl.innerHTML = isPad
+        ? '<span>⚡</span> เล็งกรอบสีแดงให้ตรงกับบาร์โค้ด IMEI หรือ Serial หลังกล่อง'
+        : '<span>⚡</span> เล็งกรอบสีแดงให้ตรงกับบาร์โค้ด IMEI หลังกล่อง';
+    }
+
+    modal.style.display = 'flex';
+    isTorchOn = false;
+    isScannerLocked = false;
+    document.getElementById('btnScannerTorch').innerText = '💡 เปิดไฟแฟลช';
+
+    try {
+      if (!liveCodeReader) liveCodeReader = new ZXing.BrowserMultiFormatReader();
+
+      const videoElement = document.getElementById('liveScannerVideo');
+      const videoInputDevices = await liveCodeReader.listVideoInputDevices();
+      let selectedDeviceId = undefined;
+
+      const backCamera = videoInputDevices.find(device =>
+        device.label.toLowerCase().includes('back') ||
+        device.label.toLowerCase().includes('rear') ||
+        device.label.toLowerCase().includes('environment')
+      );
+      if (backCamera) selectedDeviceId = backCamera.deviceId;
+      else if (videoInputDevices.length > 0) selectedDeviceId = videoInputDevices[videoInputDevices.length - 1].deviceId;
+
+      await liveCodeReader.decodeFromVideoDevice(selectedDeviceId, videoElement, (result, err) => {
+        if (!result || isScannerLocked) return;
+
+        const rawText = result.getText().trim();
+        const cleanDigits = rawText.replace(/[^0-9]/g, '');
+
+        if (cleanDigits.length === 15) {
+          isScannerLocked = true;
+          stopLiveImeiScanner();
+          handleImeiDetected(cleanDigits, "สแกนบาร์โค้ด IMEI สำเร็จ!");
+          return;
+        }
+        if (cleanDigits.length > 15) {
+          const imeiMatch = cleanDigits.match(/(35\d{13}|\d{15})/);
+          if (imeiMatch) {
+            isScannerLocked = true;
+            stopLiveImeiScanner();
+            handleImeiDetected(imeiMatch[1], "สแกนบาร์โค้ด IMEI สำเร็จ!");
+            return;
+          }
+        }
+        if (isPad) {
+          const serial = extractAppleSerialFromBarcode(rawText);
+          if (serial) {
+            isScannerLocked = true;
+            stopLiveImeiScanner();
+            handleImeiDetected(serial, "สแกนบาร์โค้ด Serial Number สำเร็จ!");
+          }
+        }
+      });
+
+      if (videoElement.srcObject) activeMediaStream = videoElement.srcObject;
+    } catch (err) {
+      console.error(err);
+      stopLiveImeiScanner();
+      Swal.fire({
+        icon: 'error',
+        title: 'ไม่สามารถเปิดกล้องได้',
+        text: 'กรุณาอนุญาตให้เข้าถึงกล้องถ่ายภาพ หรือเลือกใช้วิธีถ่ายรูป/อัปโหลดแทนครับ',
+        confirmButtonColor: '#dc2626'
+      });
+    }
+  }
+
+  function stopLiveImeiScanner() {
+    if (liveCodeReader) liveCodeReader.reset();
+    if (activeMediaStream) {
+      activeMediaStream.getTracks().forEach(track => track.stop());
+      activeMediaStream = null;
+    }
+    document.getElementById('liveScannerModal').style.display = 'none';
+  }
+
+  async function toggleScannerTorch() {
+    if (!activeMediaStream) return;
+    const track = activeMediaStream.getVideoTracks()[0];
+    if (!track) return;
+
+    try {
+      const capabilities = track.getCapabilities ? track.getCapabilities() : {};
+      if (capabilities.torch) {
+        isTorchOn = !isTorchOn;
+        await track.applyConstraints({ advanced: [{ torch: isTorchOn }] });
+        document.getElementById('btnScannerTorch').innerText = isTorchOn ? '🔦 ปิดไฟแฟลช' : '💡 เปิดไฟแฟลช';
+      } else {
+        Swal.fire({ icon: 'info', title: 'แจ้งเตือน', text: 'อุปกรณ์หรือกล้องนี้ไม่รองรับการเปิดไฟแฟลชครับ', timer: 1800, showConfirmButton: false });
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  function extractImeiFromText(text, includeSerial = false) {
+    const candidates = [];
+    const upperText = String(text || '').toUpperCase();
+
+    const labeledRegex = /(?:IMEI(?:\/MEID)?(?:\s*[12])?[\s:\-]+)([0-9]{15})/gi;
+    let match;
+    while ((match = labeledRegex.exec(upperText)) !== null) {
+      if (!candidates.includes(match[1])) candidates.push(match[1]);
+    }
+    const imei35Regex = /\b(35[0-9]{13})\b/g;
+    while ((match = imei35Regex.exec(upperText)) !== null) {
+      if (!candidates.includes(match[1])) candidates.push(match[1]);
+    }
+    const general15Regex = /\b([0-9]{15})\b/g;
+    while ((match = general15Regex.exec(upperText)) !== null) {
+      if (!candidates.includes(match[1])) candidates.push(match[1]);
+    }
+
+    if (includeSerial) {
+      const labeledSerialRegex = /(?:SERIAL(?:\s*NO\.?)?|S\/N)[\s:\-]+([A-Z0-9]{10,12})\b/gi;
+      while ((match = labeledSerialRegex.exec(upperText)) !== null) {
+        const val = match[1].toUpperCase();
+        if (/[A-Z]/.test(val) && /[0-9]/.test(val) && !candidates.includes(val)) {
+          candidates.push(val);
+        }
+      }
+      const generalSerialRegex = /\b(?=[A-Z0-9]{10,12}\b)(?=.*[A-Z])(?=.*[0-9])[A-Z0-9]{10,12}\b/g;
+      while ((match = generalSerialRegex.exec(upperText)) !== null) {
+        const val = match[0].toUpperCase();
+        if (!candidates.includes(val)) candidates.push(val);
+      }
+    }
+
+    return candidates;
+  }
+
+  function preprocessImage(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          let width = img.width;
+          let height = img.height;
+          const maxDim = 1600;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          canvas.width = width;
+          canvas.height = height;
+          ctx.drawImage(img, 0, 0, width, height);
+
+          const imgData = ctx.getImageData(0, 0, width, height);
+          const data = imgData.data;
+          for (let i = 0; i < data.length; i += 4) {
+            const gray = data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114;
+            const contrastVal = gray > 140 ? 255 : (gray < 70 ? 0 : gray);
+            data[i] = contrastVal;
+            data[i + 1] = contrastVal;
+            data[i + 2] = contrastVal;
+          }
+          ctx.putImageData(imgData, 0, 0);
+
+          resolve({
+            canvas: canvas,
+            dataUrl: canvas.toDataURL('image/jpeg', 0.9),
+            originalDataUrl: e.target.result
+          });
+        };
+        img.onerror = reject;
+        img.src = e.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function processIMEIImage(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    event.target.value = '';
+
+    const isPad = isIpadMode();
+    const statusDiv = document.getElementById('scanStatus');
+    statusDiv.style.color = "#dc2626";
+    statusDiv.innerText = "⏳ ขั้นตอนที่ 1/2: กำลังสแกนบาร์โค้ดจากรูปภาพ...";
+
+    try {
+      const processed = await preprocessImage(file);
+      try {
+        if (!liveCodeReader) liveCodeReader = new ZXing.BrowserMultiFormatReader();
+        const barcodeResult = await liveCodeReader.decodeFromImageUrl(processed.originalDataUrl);
+        if (barcodeResult) {
+          const rawText = barcodeResult.getText().trim();
+          const cleanDigits = rawText.replace(/[^0-9]/g, '');
+          const candidates = extractImeiFromText(cleanDigits, false);
+          if (candidates.length > 0) {
+            handleImeiDetected(candidates[0], "สแกนบาร์โค้ด IMEI จากรูปภาพสำเร็จ!");
+            return;
+          }
+          if (isPad) {
+            const serial = extractAppleSerialFromBarcode(rawText);
+            if (serial) {
+              handleImeiDetected(serial, "สแกนบาร์โค้ด Serial Number จากรูปภาพสำเร็จ!");
+              return;
+            }
+          }
+        }
+      } catch (barcodeErr) {}
+
+      statusDiv.innerText = "⏳ ขั้นตอนที่ 2/2: ไม่พบบาร์โค้ด กำลังใช้ AI อ่านตัวเลขจากรูปภาพ...";
+
+      const ocrResult = await Tesseract.recognize(processed.canvas, 'eng', {
+        logger: m => {
+          if (m.status === 'recognizing text') {
+            statusDiv.innerText = `⏳ AI กำลังอ่านข้อความ (${Math.round(m.progress * 100)}%)...`;
+          }
+        }
+      });
+
+      const idList = extractImeiFromText(ocrResult.data.text || "", isPad);
+      if (idList.length === 1) {
+        handleImeiDetected(idList[0], isPad ? "AI ตรวจพบหมายเลข IMEI / Serial สำเร็จ!" : "AI ตรวจพบหมายเลข IMEI สำเร็จ!");
+      } else if (idList.length > 1) {
+        showImeiSelectionDialog(idList);
+      } else {
+        statusDiv.style.color = "#ef4444";
+        statusDiv.innerText = isPad
+          ? "❌ ไม่พบ IMEI 15 หลัก หรือ Serial Number กรุณาแตะพิมพ์ลงในช่องด้วยตนเองครับ"
+          : "❌ ไม่พบตัวเลข IMEI 15 หลัก กรุณาแตะพิมพ์ลงในช่องด้วยตนเองครับ";
+        Swal.fire({
+          icon: 'warning',
+          title: isPad ? 'ไม่พบหมายเลข IMEI / Serial ในรูปภาพ' : 'ไม่พบหมายเลข IMEI ในรูปภาพ',
+          text: isPad
+            ? 'ระบบไม่สามารถตรวจจับหมายเลข IMEI 15 หลัก หรือ Serial Number ได้ กรุณาถ่ายภาพให้ชัดเจนขึ้น หรือพิมพ์ด้วยตนเองครับ'
+            : 'ระบบไม่สามารถตรวจจับตัวเลข IMEI 15 หลักได้ กรุณาถ่ายภาพให้ชัดเจนขึ้น หรือพิมพ์ตัวเลข 15 หลักด้วยตนเองครับ',
+          confirmButtonColor: '#dc2626'
+        });
+      }
+    } catch (err) {
+      console.error(err);
+      statusDiv.style.color = "#ef4444";
+      statusDiv.innerText = "❌ ประมวลผลรูปภาพไม่สำเร็จ กรุณาพิมพ์ลงในช่องด้วยตนเองครับ";
+    }
+  }
+
+  function handleImeiDetected(imeiNumber, successMsg) {
+    playBeepSound();
+    document.getElementById('custImei').value = imeiNumber;
+    const statusDiv = document.getElementById('scanStatus');
+    statusDiv.style.color = "#10b981";
+    statusDiv.innerText = `✅ ${successMsg} (${imeiNumber})`;
+    if (navigator.vibrate) navigator.vibrate(120);
+
+    Swal.fire({
+      icon: 'success',
+      title: isIpadMode() ? 'ดึงหมายเลข IMEI / Serial สำเร็จ!' : 'ดึงหมายเลข IMEI สำเร็จ!',
+      html: `หมายเลขที่สแกนได้:<br><b style="font-size:20px; color:#dc2626; letter-spacing:1px;">${escapeHtml(imeiNumber)}</b><br><span style="font-size:12.5px; color:#64748b;">(ตรวจสอบความถูกต้องอีกครั้งก่อนจัดส่ง)</span>`,
+      timer: 2000,
+      showConfirmButton: false
+    });
+  }
+
+  function showImeiSelectionDialog(imeiList) {
+    playBeepSound();
+    const labelPrefix = isIpadMode() ? 'หมายเลข' : 'IMEI';
+    let buttonsHtml = '<div style="display:flex; flex-direction:column; gap:10px; margin-top:15px;">';
+    imeiList.forEach((imei, i) => {
+      const safeImei = escapeHtml(imei);
+      buttonsHtml += `
+        <button type="button" class="js-imei-candidate-btn" data-imei="${safeImei}" style="background:#fff1f2; border:1.5px solid #fecdd3; color:#1e293b; padding:12px; border-radius:12px; font-weight:600; font-size:15px; cursor:pointer;">
+          ${labelPrefix} ${i + 1}: <span style="color:#dc2626;">${safeImei}</span>
+        </button>`;
+    });
+    buttonsHtml += '</div>';
+
+    Swal.fire({
+      title: isIpadMode() ? 'พบหมายเลขมากกว่า 1 รายการ' : 'พบหมายเลข IMEI มากกว่า 1 รายการ',
+      html: buttonsHtml,
+      showConfirmButton: false,
+      showCancelButton: true,
+      cancelButtonText: 'ยกเลิก',
+      cancelButtonColor: '#64748b',
+      didOpen: () => {
+        document.querySelectorAll('.js-imei-candidate-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectCandidateImei(btn.dataset.imei);
+          });
+        });
+      }
+    });
+  }
+
+  function selectCandidateImei(selectedImei) {
+    Swal.close();
+    handleImeiDetected(selectedImei, "เลือกหมายเลขสำเร็จ!");
+  }
+
+  function openProcessCase(index) {
+    CURRENT_PROCESS_CASE = GLOBAL_DATA.pendingCases[index];
+    if (!CURRENT_PROCESS_CASE) return;
+    CURRENT_MODE = 'STAFF_PROCESS';
+
+    const caseModel = String(CURRENT_PROCESS_CASE.model || '');
+    const isPad = caseModel.toLowerCase().includes('ipad');
+    CURRENT_DEVICE = isPad ? 'iPad' : 'iPhone';
+    TERMS_CONFIG = getTermsConfig(CURRENT_DEVICE);
+    buildTerms();
+    updateNoticeNoteDesc(CURRENT_DEVICE);
+
+    document.getElementById('btnChangeDevice').style.display = 'none';
+    document.getElementById('navBarContainer').style.display = 'flex';
+    document.getElementById('navBtn').style.display = 'flex';
+
+    changeView('mainFormSection', () => {
+      document.getElementById('btnBackToDash').style.display = 'flex';
+      document.getElementById('formTitle').textContent = `แบบฟอร์มรับทราบเงื่อนไขการผ่อนชำระ ${CURRENT_DEVICE} (MDM Lock)`;
+      document.getElementById('formTitle').style.color = "#dc2626";
+
+      const introEl = document.getElementById('termsIntroText');
+      if (introEl) introEl.textContent = `ข้าพเจ้าได้รับทราบและเข้าใจเงื่อนไขการซื้อสินค้า ${CURRENT_DEVICE} ผ่านโครงการผ่อนชำระดังนี้`;
+
+      const bannerBox = document.getElementById('formSubtitleBox');
+      bannerBox.style.background = "#fff1f2";
+      bannerBox.style.borderColor = "#fecdd3";
+      bannerBox.style.boxShadow = "0 4px 12px rgba(220, 38, 38, 0.08)";
+      document.getElementById('formSubtitle').style.color = "#991b1b";
+      document.getElementById('formSubtitle').innerHTML = `<span>📋</span> ข้อมูลคิวงาน Ref ID`;
+      document.getElementById('formSubtitleDetail').style.color = "#b91c1c";
+      document.getElementById('formSubtitleDetail').innerHTML = `<b style="font-size:13.5px; letter-spacing:0.3px;">${escapeHtml(CURRENT_PROCESS_CASE.refId)}</b>`;
+
+      document.getElementById('custDate').value = CURRENT_PROCESS_CASE.dateTh || getTodayThaiDateStr();
+      document.getElementById('custName').value = CURRENT_PROCESS_CASE.fullName;
+      document.getElementById('custName').disabled = true;
+      document.getElementById('custCard').value = CURRENT_PROCESS_CASE.idCard;
+      document.getElementById('custCard').disabled = true;
+      document.getElementById('custPhone').value = CURRENT_PROCESS_CASE.phone;
+      document.getElementById('custPhone').disabled = true;
+
+      document.getElementById('custEmail').value = CURRENT_PROCESS_CASE.email;
+      document.getElementById('custEmail').disabled = true;
+      document.getElementById('custEmail').style.paddingRight = "105px";
+      document.getElementById('labelEmail').innerHTML = 'E-mail <span class="field-hint" style="color: #059669; font-weight: 500;">✅ ยืนยันตัวตนผ่าน OTP แล้ว (Verified)</span>';
+      const emailBadge = document.getElementById('emailVerifiedBadge');
+      if (emailBadge) emailBadge.style.display = 'inline-flex';
+
+      const modelSel = document.getElementById('custModel');
+      modelSel.innerHTML = '';
+      const opt = document.createElement('option');
+      opt.value = CURRENT_PROCESS_CASE.model;
+      opt.textContent = CURRENT_PROCESS_CASE.model;
+      modelSel.appendChild(opt);
+      modelSel.disabled = true;
+      document.getElementById('custPrice').value = Number(CURRENT_PROCESS_CASE.price).toLocaleString();
+
+      const imeiInput = document.getElementById('custImei');
+      imeiInput.disabled = false;
+      imeiInput.value = '';
+      imeiInput.classList.add('imei-active');
+      imeiInput.style.backgroundColor = '#ffffff';
+      imeiInput.style.color = '#1e293b';
+
+      if (isPad) {
+        imeiInput.placeholder = "แตะที่นี่เพื่อพิมพ์ IMEI / Serial หรือกดปุ่มสแกนด้านล่าง...";
+        document.getElementById('labelImei').innerHTML = 'หมายเลข IMEI / Serial <span class="field-hint text-red">*ระบุตัวเลข IMEI 15 หลัก หรือ Serial Number</span>';
+      } else {
+        imeiInput.placeholder = "แตะที่นี่เพื่อพิมพ์ IMEI 15 หลัก หรือกดปุ่มสแกนด้านล่าง...";
+        document.getElementById('labelImei').innerHTML = 'หมายเลข IMEI <span class="field-hint text-red">*ระบุตัวเลข 15 หลัก</span>';
+      }
+
+      imeiInput.maxLength = 20;
+      imeiInput.setAttribute('type', 'text');
+      imeiInput.removeAttribute('pattern');
+      imeiInput.removeAttribute('oninput');
+      imeiInput.removeAttribute('onkeypress');
+
+      document.getElementById('ocrSection').style.display = 'block';
+      document.getElementById('scanStatus').innerText = '';
+
+      for (let i = 1; i <= 9; i++) {
+        const badge = document.getElementById(`badge-${i}`);
+        badge.className = 'status-badge checked';
+        badge.innerHTML = '<span>&#10003;</span> รับทราบแล้ว';
+        badge.setAttribute('data-checked', 'true');
+        document.getElementById(`btnView-${i}`).style.display = 'none';
+      }
+
+      const custSigImg = (CURRENT_PROCESS_CASE.custSig && String(CURRENT_PROCESS_CASE.custSig).startsWith('data:image'))
+        ? CURRENT_PROCESS_CASE.custSig
+        : '';
+      document.getElementById('custSigContainer').innerHTML = custSigImg
+        ? `<img src="${custSigImg}" style="width:100%; height:100%; object-fit:contain;">`
+        : `<span style="color:#94a3b8; font-size:13px;">ไม่พบภาพลายเซ็นลูกค้า</span>`;
+
+      document.getElementById('staffOnlySection').style.display = 'block';
+      staffSigDrawn = false;
+
+      setupPad('staffSigPad', ctx => {
+        staffCtx = ctx;
+        const savedSig = safeStorageGet('jaymart_staff_saved_sig');
+        if (savedSig && safeStorageGet('jaymart_staff_save_check') === 'true') {
+          document.getElementById('saveSigCheck').checked = true;
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.getElementById('staffSigPad');
+            ensureCanvasDimensions(canvas);
+            staffCtx.save();
+            staffCtx.setTransform(1, 0, 0, 1, 0, 0);
+            staffCtx.clearRect(0, 0, canvas.width, canvas.height);
+            staffCtx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            staffCtx.restore();
+            staffSigDrawn = true;
+          };
+          img.src = savedSig;
+        } else {
+          document.getElementById('saveSigCheck').checked = false;
+        }
+      }, 'staff');
+
+      const staffSelect = document.getElementById('procStaffSelect');
+      staffSelect.innerHTML = '<option value="">-- เลือกชื่อพนักงาน --</option>';
+      if (GLOBAL_DATA.staffList) {
+        GLOBAL_DATA.staffList.forEach(name => {
+          const sOpt = document.createElement('option');
+          sOpt.value = name;
+          sOpt.textContent = name;
+          staffSelect.appendChild(sOpt);
+        });
+      }
+
+      const loggedName = document.getElementById('loggedStaffName').textContent.replace('👤 ', '').trim();
+      if (loggedName && !loggedName.includes('Admin')) {
+        staffSelect.value = loggedName;
+      }
+
+      const btn = document.getElementById('mainSubmitBtn');
+      btn.textContent = 'บันทึกและจัดส่งสัญญา PDF';
+      btn.style.background = '#dc2626';
+      btn.style.boxShadow = '0 4px 15px rgba(220, 38, 38, 0.25)';
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  function backToDash() {
+    resetToCustomerMode();
+    changeView('staffDashboard');
+  }
+
+  function resetToCustomerMode() {
+    CURRENT_MODE = 'CUSTOMER';
+    CURRENT_PROCESS_CASE = null;
+    document.getElementById('mainForm').reset();
+    document.getElementById('btnBackToDash').style.display = 'none';
+    document.getElementById('btnChangeDevice').style.display = 'inline-flex';
+    setCustomerTodayDate();
+
+    document.getElementById('formTitle').textContent = `แบบฟอร์มรับทราบเงื่อนไขการผ่อนชำระ ${CURRENT_DEVICE} (MDM Lock)`;
+    document.getElementById('formTitle').style.color = "#991b1b";
+
+    const introEl = document.getElementById('termsIntroText');
+    if (introEl) introEl.textContent = `ข้าพเจ้าได้รับทราบและเข้าใจเงื่อนไขการซื้อสินค้า ${CURRENT_DEVICE} ผ่านโครงการผ่อนชำระดังนี้`;
+    updateNoticeNoteDesc(CURRENT_DEVICE);
+
+    const bannerBox = document.getElementById('formSubtitleBox');
+    bannerBox.style.background = "#f8fafc";
+    bannerBox.style.borderColor = "#e2e8f0";
+    bannerBox.style.boxShadow = "none";
+    document.getElementById('formSubtitle').style.color = "#dc2626";
+    document.getElementById('formSubtitle').innerHTML = `<span>⚠️</span> เพื่อผลประโยชน์ของท่าน (ผู้เช่าซื้อ)`;
+    document.getElementById('formSubtitleDetail').style.color = "#b91c1c";
+    document.getElementById('formSubtitleDetail').textContent = "โปรดอ่านและรับทราบเงื่อนไขด้วยตนเองทุกข้อ";
+
+    document.getElementById('custName').disabled = false;
+    document.getElementById('custCard').disabled = false;
+    document.getElementById('custPhone').disabled = false;
+    document.getElementById('custEmail').disabled = false;
+    document.getElementById('custModel').disabled = false;
+    document.getElementById('custEmail').style.paddingRight = "16px";
+    const emailBadge = document.getElementById('emailVerifiedBadge');
+    if (emailBadge) emailBadge.style.display = 'none';
+    document.getElementById('labelCustName').innerHTML = 'ชื่อลูกค้า <span class="field-hint text-red">*ระบุชื่อและนามสกุลจริง โดยไม่ต้องใส่คำนำหน้า (นาย / นาง / นางสาว)</span>';
+    document.getElementById('labelEmail').innerHTML = 'E-mail <span class="field-hint text-red">*โปรดระบุ E-mail ให้ตรงกับที่ลงทะเบียนสัญญา (ระบบจะส่งรหัส OTP เพื่อยืนยันตัวตน และใช้รับเอกสารสัญญา PDF)</span>';
+
+    document.getElementById('ocrSection').style.display = 'none';
+    populateModelDropdown(CURRENT_DEVICE);
+
+    const imeiInput = document.getElementById('custImei');
+    imeiInput.disabled = true;
+    imeiInput.classList.remove('imei-active');
+    imeiInput.style.backgroundColor = '#f1f5f9';
+    imeiInput.style.color = '#ef4444';
+    imeiInput.placeholder = '';
+    imeiInput.value = "🔒 เฉพาะพนักงานเท่านั้น";
+    updateImeiFieldLabels(CURRENT_DEVICE);
+
+    for (let i = 1; i <= 9; i++) {
+      const badge = document.getElementById(`badge-${i}`);
+      if (badge) {
+        badge.className = 'status-badge pending';
+        badge.innerHTML = '<span>⏳</span> รออ่านรายละเอียด';
+        badge.setAttribute('data-checked', 'false');
+      }
+      const btnView = document.getElementById(`btnView-${i}`);
+      if (btnView) btnView.style.display = 'block';
+    }
+
+    const custSigContainer = document.getElementById('custSigContainer');
+    if (custSigContainer && !document.getElementById('custSigPad')) {
+      custSigContainer.innerHTML = `
+        <canvas id="custSigPad"></canvas>
+        <button type="button" class="btn-clear" id="btnCustClear" onclick="clearPad('cust')">ล้าง</button>
+      `;
+      setupPad('custSigPad', ctx => custCtx = ctx, 'cust');
+    }
+
+    clearPad('cust');
+    clearPad('staff');
+    document.getElementById('staffOnlySection').style.display = 'none';
+    const mainSubmit = document.getElementById('mainSubmitBtn');
+    if (mainSubmit) {
+      mainSubmit.textContent = 'ยืนยันและรับทราบเงื่อนไข';
+      mainSubmit.style.background = '#dc2626';
+      mainSubmit.disabled = false;
+    }
+  }
+
+  // ==============================================================================================
+  // ⭐️ ปิดแท็บใน LINE อัตโนมัติผ่าน LIFF + Fallback นอก LINE ⭐️
+  // ==============================================================================================
+  function forceCloseCurrentTab() {
+    try {
+      if (typeof liff !== 'undefined' && liff.isInClient && liff.isInClient()) {
+        liff.closeWindow();
+        return;
+      }
+    } catch (e) {
+      console.warn("liff.closeWindow() error:", e);
+    }
+
+    try {
+      window.open('', '_self', '');
+      window.close();
+    } catch (e) {}
+
+    setTimeout(() => {
+      document.body.innerHTML = `
+        <div style="min-height: 100vh; width: 100vw; background: #ffffff; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: 'Sarabun', sans-serif; text-align: center; padding: 24px; box-sizing: border-box;">
+          <div style="font-size: 58px; color: #10b981; margin-bottom: 16px; line-height: 1;">✓</div>
+          <h2 style="font-size: 23px; font-weight: 700; color: #0f172a; margin-bottom: 10px;">บันทึกสัญญาเรียบร้อยแล้ว</h2>
+          <p style="font-size: 15.5px; color: #64748b; line-height: 1.6; max-width: 380px;">
+            ระบบได้บันทึกข้อมูลสัญญาเรียบร้อยแล้ว<br>
+            ท่านสามารถปิดหน้าต่างเบราว์เซอร์นี้ได้ทันทีครับ
+          </p>
+        </div>
+      `;
+    }, 200);
+  }
+
+  // ==============================================================================================
+  // ⭐️ Email OTP Verification Flow (with 60s Resend Cooldown) ⭐️
+  // ==============================================================================================
+  let otpCooldownTimer = null;
+  let otpCooldownUntil = 0;
+
+  function startOtpCooldownUI() {
+    if (otpCooldownTimer) clearInterval(otpCooldownTimer);
+    const updateBtn = () => {
+      const btn = document.getElementById('btnResendOtp');
+      if (!btn) {
+        clearInterval(otpCooldownTimer);
+        otpCooldownTimer = null;
+        return;
+      }
+      const left = Math.ceil((otpCooldownUntil - Date.now()) / 1000);
+      if (left > 0) {
+        btn.disabled = true;
+        btn.style.cursor = 'not-allowed';
+        btn.style.opacity = '0.6';
+        btn.style.textDecoration = 'none';
+        btn.textContent = `ส่งรหัสใหม่ได้ในอีก ${left} วินาที`;
+      } else {
+        clearInterval(otpCooldownTimer);
+        otpCooldownTimer = null;
+        btn.disabled = false;
+        btn.style.cursor = 'pointer';
+        btn.style.opacity = '1';
+        btn.style.textDecoration = 'underline';
+        btn.textContent = 'ยังไม่ได้รับรหัส? ส่งรหัสใหม่อีกครั้ง';
+      }
+    };
+    updateBtn();
+    otpCooldownTimer = setInterval(updateBtn, 1000);
+  }
+
+  async function promptEmailOtpVerification(email, name, formData) {
+    IS_SUBMITTING = true;
+    const submitBtn = document.getElementById('mainSubmitBtn');
+    if (submitBtn) submitBtn.disabled = true;
+
+    Swal.fire({
+      title: 'กำลังส่งรหัส OTP...',
+      html: `กำลังส่งรหัสยืนยัน 4 หลักไปยัง:<br><b style="color:#dc2626; font-size:15px;">${escapeHtml(email)}</b>`,
+      allowOutsideClick: false,
+      didOpen: () => Swal.showLoading()
+    });
+
+    try {
+      const res = await callGasApi("sendEmailOtp", { email, fullName: name });
+      Swal.hideLoading();
+      IS_SUBMITTING = false;
+      if (submitBtn) submitBtn.disabled = false;
+
+      if (!res.success) {
+        Swal.fire({
+          icon: 'error',
+          title: 'ไม่สามารถส่ง OTP ได้',
+          text: res.message || 'กรุณาตรวจสอบความถูกต้องของอีเมลอีกครั้งครับ',
+          confirmButtonColor: '#dc2626'
+        });
+        return;
+      }
+      otpCooldownUntil = Date.now() + OTP_RESEND_COOLDOWN_SEC * 1000;
+      openOtpInputDialog(email, name, formData);
+    } catch (err) {
+      Swal.hideLoading();
+      IS_SUBMITTING = false;
+      if (submitBtn) submitBtn.disabled = false;
+      Swal.fire({
+        icon: 'error',
+        title: 'ระบบขัดข้อง',
+        text: 'ไม่สามารถเชื่อมต่อระบบส่งอีเมลได้: ' + (err.message || String(err)),
+        confirmButtonColor: '#dc2626'
+      });
+    }
+  }
+
+  function openOtpInputDialog(email, name, formData) {
+    Swal.fire({
+      title: 'ยืนยันรหัส OTP 4 หลัก',
+      html: `
+        <div style="font-size:14px; color:#475569; margin-bottom:12px; line-height:1.5;">
+          ระบบส่งรหัสยืนยันไปที่:<br>
+          <span style="color:#dc2626; font-weight:600; font-size:15px;">${escapeHtml(email)}</span>
+        </div>
+        <input type="tel" id="swalOtpInput" maxlength="4" inputmode="numeric" pattern="[0-9]*"
+          placeholder="● ● ● ●"
+          style="width:190px; text-align:center; font-size:26px; font-weight:700; letter-spacing:10px; padding:10px 14px; border:2px solid #dc2626; border-radius:14px; outline:none; box-shadow:0 0 0 4px rgba(220,38,38,0.12);"
+          oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+
+        <div style="margin-top:14px; padding:10px 12px; background:#fffbeb; border:1px solid #fef3c7; border-radius:12px; color:#b45309; font-size:12.5px; line-height:1.45; text-align:left;">
+          ⚠️ <b>ไม่พบอีเมลในกล่องข้อความเข้า?</b><br>
+          โปรดตรวจสอบในโฟลเดอร์ <b>"อีเมลขยะ / จดหมายขยะ" (Junk / Spam Mail)</b> หรือพิมพ์ค้นหาคำว่า <b>"Jaymart"</b> ในแอปอีเมลครับ
+        </div>
+
+        <div style="margin-top:12px;">
+          <button type="button" id="btnResendOtp" style="background:none; border:none; color:#64748b; font-size:13px; text-decoration:underline; cursor:pointer; font-weight:500;">
+            ยังไม่ได้รับรหัส? ส่งรหัสใหม่อีกครั้ง
+          </button>
+        </div>
+      `,
+      showCancelButton: true,
+      confirmButtonText: 'ยืนยันรหัส OTP',
+      cancelButtonText: 'แก้ไขอีเมล',
+      confirmButtonColor: '#dc2626',
+      cancelButtonColor: '#64748b',
+      allowOutsideClick: false,
+      didOpen: () => {
+        const input = document.getElementById('swalOtpInput');
+        if (input) {
+          input.focus();
+          input.addEventListener('keyup', (e) => {
+            if (e.key === 'Enter' && input.value.trim().length === 4) {
+              Swal.clickConfirm();
+            }
+          });
+        }
+        const resendBtn = document.getElementById('btnResendOtp');
+        if (resendBtn) {
+          resendBtn.addEventListener('click', () => resendOtp(email, name));
+        }
+        startOtpCooldownUI();
+      },
+      willClose: () => {
+        if (otpCooldownTimer) {
+          clearInterval(otpCooldownTimer);
+          otpCooldownTimer = null;
+        }
+      },
+      preConfirm: () => {
+        const input = document.getElementById('swalOtpInput');
+        const otpVal = input ? input.value.trim() : '';
+        if (!/^\d{4}$/.test(otpVal)) {
+          Swal.showValidationMessage('กรุณากรอกรหัส OTP ให้ครบ 4 หลักครับ');
+          return false;
+        }
+        return otpVal;
+      }
+    }).then(async result => {
+      if (result.isConfirmed) {
+        const enteredOtp = result.value;
+        Swal.fire({ title: 'กำลังตรวจสอบรหัส...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+        try {
+          const verifyRes = await callGasApi("verifyEmailOtp", { email, otp: enteredOtp });
+          if (!verifyRes.success) {
+            Swal.hideLoading();
+            Swal.fire({
+              icon: 'error',
+              title: 'รหัสไม่ถูกต้อง',
+              text: verifyRes.message || 'รหัส OTP ไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง',
+              confirmButtonText: 'กรอกรหัสใหม่',
+              confirmButtonColor: '#dc2626'
+            }).then(() => openOtpInputDialog(email, name, formData));
+            return;
+          }
+
+          Swal.fire({ title: 'กำลังบันทึกข้อมูลสัญญา...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+          const saveRes = await callGasApi("submitCustomerForm", { data: formData });
+          Swal.hideLoading();
+
+          if (saveRes.success) {
+            let countdown = 10;
+            let timerInterval;
+
+            Swal.fire({
+              icon: 'success',
+              title: 'บันทึกข้อมูลสำเร็จ!',
+              html: `
+                รหัสอ้างอิง: <b style="color:#dc2626; font-size:14px; letter-spacing:0.3px;">${escapeHtml(saveRes.refId)}</b>
+                <div style="margin-top:16px; padding:12px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px; color:#166534; font-size:13.5px; line-height:1.55;">
+                  ทำรายการเสร็จเรียบร้อยแล้ว<br>
+                  สามารถ<b>ปิดแท็บนี้</b>เพื่อไปดำเนินการต่อกับพนักงานได้เลยครับ
+                </div>
+                <div style="margin-top:12px; font-size:13px; color:#64748b; font-weight:500;">
+                  ⏳ กำลังจะปิดแท็บนี้ใน <b id="swalCloseTimer" style="color:#dc2626; font-size:16px;">10</b> วินาที
+                </div>
+              `,
+              confirmButtonText: 'ปิดแท็บนี้ทันที',
+              confirmButtonColor: '#10b981',
+              allowOutsideClick: false,
+              didOpen: () => {
+                Swal.hideLoading();
+                const timerEl = document.getElementById('swalCloseTimer');
+                timerInterval = setInterval(() => {
+                  countdown--;
+                  if (timerEl) timerEl.textContent = countdown;
+                  if (countdown <= 0) {
+                    clearInterval(timerInterval);
+                    Swal.clickConfirm();
+                  }
+                }, 1000);
+              },
+              willClose: () => clearInterval(timerInterval)
+            }).then(() => {
+              forceCloseCurrentTab();
+            });
+          } else {
+            Swal.fire({ icon: 'error', title: 'ผิดพลาด', text: saveRes.message, confirmButtonColor: '#dc2626' });
+          }
+        } catch (err) {
+          Swal.hideLoading();
+          Swal.fire({ icon: 'error', title: 'ระบบขัดข้อง', text: err.message || String(err), confirmButtonColor: '#dc2626' });
+        }
+      }
+    });
+  }
+
+  async function resendOtp(email, name) {
+    if (Date.now() < otpCooldownUntil) return;
+    const btn = document.getElementById('btnResendOtp');
+    if (btn) {
+      btn.textContent = 'กำลังส่งรหัสใหม่...';
+      btn.disabled = true;
+    }
+    try {
+      const res = await callGasApi("sendEmailOtp", { email, fullName: name });
+      if (res.success) {
+        otpCooldownUntil = Date.now() + OTP_RESEND_COOLDOWN_SEC * 1000;
+        startOtpCooldownUI();
+        Swal.showValidationMessage('');
+        Swal.mixin({ toast: true, position: 'top', showConfirmButton: false, timer: 2500 })
+          .fire({ icon: 'success', title: 'ส่งรหัส OTP ใหม่เรียบร้อยแล้ว' });
+      } else {
+        Swal.showValidationMessage(res.message || 'ส่งรหัสใหม่ไม่สำเร็จ');
+        if (btn) {
+          btn.textContent = 'ยังไม่ได้รับรหัส? ส่งรหัสใหม่อีกครั้ง';
+          btn.disabled = false;
+        }
+      }
+    } catch (err) {
+      Swal.showValidationMessage('ส่งรหัสใหม่ไม่สำเร็จ: ' + (err.message || String(err)));
+      if (btn) {
+        btn.textContent = 'ยังไม่ได้รับรหัส? ส่งรหัสใหม่อีกครั้ง';
+        btn.disabled = false;
+      }
+    }
+  }
 </script>
 </body>
 </html>
