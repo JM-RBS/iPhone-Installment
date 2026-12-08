@@ -36,7 +36,7 @@ contract was really completed (screenshot) and verify the numbers before sending
 - **Payload:** `submitStaffForm` gets `contractNo`, `serialLabel` ("Serial Number" for iPad, "หมายเลข IMEI" for iPhone), `careImage`.
 - **Apps Script snippets provided:** attach/inline `careImage`; "เลขที่สัญญา" label; no masking of serial; name cell `line-height >= 1.6`, bottom padding, no `overflow:hidden`; three buttons (Android, iOS, web) in RocketBoost purple.
 
-- **Consent/e-signature:** second checkbox text (owner chose the short form): "ข้าพเจ้ารับทราบว่าลายมือชื่อบนหน้าจอนี้เป็นลายมือชื่ออิเล็กทรอนิกส์ที่มีผลตามกฎหมาย (พ.ร.บ.ธุรกรรมทางอิเล็กทรอนิกส์ พ.ศ. 2544)" — acknowledgement only; wording lives in `index.html`; it is a draft and should be reviewed by the company's legal team before go-live.
+- **Consent/e-signature:** second checkbox text (owner chose): "ข้าพเจ้ารับทราบว่า ลายมือชื่อที่เขียนบนหน้าจอนี้ ใช้เป็นลายมือชื่ออิเล็กทรอนิกส์ได้" (no statute name). Web form only: the consent checkboxes, e-signature text and retention notice are NOT added to the customer email or PDF, and the existing email/PDF layout is otherwise untouched except the changes listed above. Wording lives in `index.html`.
 - **Retention:** the front end cannot delete server data. A time-driven Apps Script trigger (daily) deletes rows/files older than 90 days; snippet delivered with the other Apps Script changes. Browser-side: the saved staff signature in localStorage gets a timestamp and is discarded after 90 days.
 
 ## Left to the builder
