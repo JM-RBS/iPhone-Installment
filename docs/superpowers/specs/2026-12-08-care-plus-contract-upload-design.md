@@ -13,6 +13,9 @@ contract was really completed (screenshot) and verify the numbers before sending
 - Email: label "เลขที่สัญญา" (not "รหัสอ้างอิงสัญญา"); iPad shows full Serial Number unmasked; 3 app buttons (Android / iOS / web).
 - Customer name in the PDF no longer loses lower vowels (ุ ู).
 
+- Consent block ("การยินยอม … ลงลายมือชื่อต่อหน้าพยาน") moves to just above the submit button with a required checkbox; a second required checkbox states the electronic-signature legal effect (Electronic Transactions Act B.E. 2544, s.9). Submit is blocked unless both are ticked (customer and staff-process modes share the form, so both modes enforce it — builder's call).
+- Data retention: every stored record (Sheet rows, generated PDFs, logs, any Drive files) is deleted 90 days after creation. The uploaded contract screenshot is read in the browser and never stored or sent. A short retention notice is shown on the form.
+
 ## Non-goals / anti-goals
 - Do not send the uploaded contract screenshot to the customer (contains phone/name).
 - Do not guess store links; do not trust OCR without staff confirmation.
@@ -32,6 +35,9 @@ contract was really completed (screenshot) and verify the numbers before sending
 - **Care table:** 9 price tiers from the poster, chosen by cash price. If the case price is the rental price rather than cash price, check in the code first (screenshot shows cash 19,900 vs rental 30,444).
 - **Payload:** `submitStaffForm` gets `contractNo`, `serialLabel` ("Serial Number" for iPad, "หมายเลข IMEI" for iPhone), `careImage`.
 - **Apps Script snippets provided:** attach/inline `careImage`; "เลขที่สัญญา" label; no masking of serial; name cell `line-height >= 1.6`, bottom padding, no `overflow:hidden`; three buttons (Android, iOS, web) in RocketBoost purple.
+
+- **Consent/e-signature:** draft Thai wording lives in `index.html`; it is a draft and should be reviewed by the company's legal team before go-live.
+- **Retention:** the front end cannot delete server data. A time-driven Apps Script trigger (daily) deletes rows/files older than 90 days; snippet delivered with the other Apps Script changes. Browser-side: the saved staff signature in localStorage gets a timestamp and is discarded after 90 days.
 
 ## Left to the builder
 - OCR preprocessing for the screenshot, thumbnail size, exact copy of the gate modal, SVG icon drawing.
