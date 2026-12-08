@@ -27,7 +27,7 @@ contract was really completed (screenshot) and verify the numbers before sending
 2. Send price only, Apps Script renders. Rejected: much more script work.
 
 ## Design
-- **Gate:** `openProcessCase` shows a non-dismissable modal (no X, no outside click, no Esc, back button hidden) with two buttons: take photo / choose file. Only a successful upload (any readable image) unlocks the form.
+- **Gate:** tapping "ดำเนินการเพื่อลง IMEI" on a queue item (not at login, not on the queue list) shows a modal with take-photo / choose-file buttons. Staff may go back to the queue at any time, but cannot enter the form for that case until a screenshot is uploaded.
 - **Read & verify:** after upload, OCR fills `contractNo` and IMEI/Serial. A confirm panel shows both with the screenshot thumbnail; staff edit if wrong, otherwise submit directly. Submit stays blocked until a screenshot is present and both fields validate (iPhone IMEI 15 digits; iPad Serial ≥ 8 chars; contract number digits).
 - **Care table:** 9 price tiers from the poster, chosen by cash price. If the case price is the rental price rather than cash price, check in the code first (screenshot shows cash 19,900 vs rental 30,444).
 - **Payload:** `submitStaffForm` gets `contractNo`, `serialLabel` ("Serial Number" for iPad, "หมายเลข IMEI" for iPhone), `careImage`.
