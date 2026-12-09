@@ -216,3 +216,20 @@ test('staff mode: incomplete submit button is grey in computed style (inline red
   const r = await ev(() => { updateSubmitState(); const b = document.getElementById('mainSubmitBtn'); const cs = getComputedStyle(b); return { cls: b.classList.contains('is-incomplete'), bg: cs.backgroundColor, color: cs.color }; });
   assert.deepStrictEqual(r, { cls: true, bg: 'rgb(203, 213, 225)', color: 'rgb(100, 116, 139)' });
 });
+
+test('changing the staff name swaps the signature on the pad (and clears it while loading)', async () => {
+  await ev(() => startProcessCase(0));
+  await app.page.waitForSelector('#gateCam', { state: 'attached' });
+  await ev(s => applyContractScan(0, s), scanOk);
+  await app.page.waitForTimeout(1500);
+  const px = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+  await ev(p => {
+    window.callGasApi = async (action, payload) => (payload.name === 'พนักงาน ทดสอบ' ? { success: true, sig: p } : { success: true, sig: '' });
+  }, px);
+  await ev(() => { const s = document.getElementById('procStaffSelect'); s.value = 'พนักงาน ทดสอบ'; s.onchange(); });
+  await app.page.waitForTimeout(500);
+  assert.strictEqual(await ev(() => staffSigDrawn), true);
+  await ev(() => { const s = document.getElementById('procStaffSelect'); s.innerHTML += '<option value="คนอื่น">คนอื่น</option>'; s.value = 'คนอื่น'; s.onchange(); });
+  await app.page.waitForTimeout(500);
+  assert.strictEqual(await ev(() => staffSigDrawn), false);
+});
