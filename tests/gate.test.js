@@ -100,12 +100,12 @@ test('validateStaffProcess: iPad serial needs at least 8 characters', async () =
   assert.strictEqual((await ev(() => validateStaffProcess())).ok, true);
 });
 
-test('consent block: after staff section, before submit, verbatim text, retention notice', async () => {
+test('consent block: customer page only, after staff section, before submit, verbatim text, retention notice', async () => {
   const r = await ev(() => {
-    const pos = id => { const e = document.getElementById(id); return e.compareDocumentPosition(document.getElementById('mainSubmitBtn')) & Node.DOCUMENT_POSITION_FOLLOWING; };
+    const before = id => !!(document.getElementById(id).compareDocumentPosition(document.getElementById('mainSubmitBtn')) & Node.DOCUMENT_POSITION_FOLLOWING);
     return {
       afterStaff: !!(document.getElementById('staffOnlySection').compareDocumentPosition(document.getElementById('consentBlock')) & Node.DOCUMENT_POSITION_FOLLOWING),
-      beforeSubmit: !!pos('consentBlock'),
+      beforeSubmit: before('consentBlock'),
       text2: document.querySelector('#consentCheck2').parentElement.textContent.trim(),
       notice: document.getElementById('retentionNotice').textContent
     };
@@ -113,6 +113,25 @@ test('consent block: after staff section, before submit, verbatim text, retentio
   assert.ok(r.afterStaff); assert.ok(r.beforeSubmit);
   assert.strictEqual(r.text2, 'ข้าพเจ้ารับทราบว่า ลายมือชื่อที่เขียนบนหน้าจอนี้ ใช้เป็นลายมือชื่ออิเล็กทรอนิกส์ได้');
   assert.match(r.notice, /90 วัน/);
+});
+
+test('staff page: no consent block, no IMEI scan/upload buttons; customer page shows consent again', async () => {
+  await ev(s => applyContractScan(0, s), scanOk);
+  await app.page.waitForTimeout(1300);
+  const vis = id => ev(i => getComputedStyle(document.getElementById(i)).display, id);
+  assert.strictEqual(await vis('consentBlock'), 'none');
+  assert.strictEqual(await vis('retentionNotice'), 'none');
+  assert.strictEqual(await vis('ocrSection'), 'none');
+  await ev(() => backToDash());
+  await app.page.waitForTimeout(500);
+  assert.notStrictEqual(await vis('consentBlock'), 'none');
+});
+
+test('gate buttons use the device-card style', async () => {
+  await ev(() => startProcessCase(0));
+  await app.page.waitForSelector('#gateBtnCam');
+  assert.strictEqual(await app.page.locator('#gateBtnCam.device-card-btn svg').count(), 1);
+  assert.strictEqual(await app.page.locator('#gateBtnFile.device-card-btn svg').count(), 1);
 });
 
 async function openReadyForm() {
@@ -126,17 +145,15 @@ async function openReadyForm() {
   });
 }
 
-test('submit blocked unless both consent boxes are ticked', async () => {
+test('staff submit does not require consent ticks', async () => {
   await openReadyForm();
-  await ev(() => { document.getElementById('consentCheck1').checked = true; document.getElementById('mainForm').requestSubmit(); });
-  await app.page.waitForTimeout(500);
-  assert.strictEqual(await ev(() => window.__calls.length), 0);
-  await app.page.click('.swal2-confirm');
+  await ev(() => { document.getElementById('mainForm').requestSubmit(); });
+  await app.page.waitForFunction(() => window.__calls.length === 1, null, { timeout: 15000 });
 });
 
 test('end to end: payload carries contractNo, serialLabel, 1280x1280 careImage, no screenshot', async () => {
   await openReadyForm();
-  await ev(() => { document.getElementById('consentCheck1').checked = true; document.getElementById('consentCheck2').checked = true; document.getElementById('mainForm').requestSubmit(); });
+  await ev(() => { document.getElementById('mainForm').requestSubmit(); });
   await app.page.waitForFunction(() => window.__calls.length === 1, null, { timeout: 15000 });
   const p = await ev(() => window.__calls[0]);
   assert.strictEqual(p.action, 'submitStaffForm');

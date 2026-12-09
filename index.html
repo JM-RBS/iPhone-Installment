@@ -1963,7 +1963,6 @@
       const isPad = isIpadMode();
       const check = validateStaffProcess();
       if (!check.ok) return Swal.fire({ icon: 'warning', title: check.title, text: check.message, confirmButtonColor: '#dc2626' });
-      if (!consentAccepted()) return Swal.fire({ icon: 'warning', title: 'กรุณาติ๊กยืนยันการยินยอม', text: 'ต้องติ๊กทั้ง 2 ช่องก่อนจึงจะส่งสัญญาได้ครับ', confirmButtonColor: '#dc2626' });
       if (!staffName) return Swal.fire({ icon: 'warning', title: 'กรุณาเลือกชื่อพนักงาน', confirmButtonColor: '#dc2626' });
       if (!isValidEmail(custEmail)) return Swal.fire({ icon: 'warning', title: 'กรุณาระบุอีเมลลูกค้าให้ถูกต้อง', confirmButtonColor: '#dc2626' });
       if (!staffSigDrawn) return Swal.fire({ icon: 'warning', title: 'กรุณาเซ็นชื่อพนักงาน', confirmButtonColor: '#dc2626' });
@@ -2917,79 +2916,76 @@
     const ctx = cv.getContext('2d');
 
     ctx.fillStyle = CARE_RED; ctx.fillRect(0, 0, S, S);
-    if (logo) { const h = 60, w = logo.width * h / logo.height; ctx.drawImage(logo, (S - w) / 2, 50, w, h); }
+    if (logo) { const h = 58, w = logo.width * h / logo.height; ctx.drawImage(logo, (S - w) / 2, 54, w, h); }
 
     // ตั๋วสีขาว
-    const TX = 38, TY = 150, TW = 1204, TH = 1031, TR = 44;
+    const TX = 36, TY = 148, TW = 1208, TH = 1034, TR = 46;
     ctx.fillStyle = '#fff'; careRoundRect(ctx, TX, TY, TW, TH, TR); ctx.fill();
     const cx = S / 2;
 
     // หัวเรื่อง + เครื่อง/ราคา
-    ctx.font = '800 76px Prompt, "Noto Sans Thai", sans-serif';
+    ctx.font = '800 68px Prompt, "Noto Sans Thai", sans-serif';
     const wMobile = ctx.measureText('Mobile Care ').width, wPlus = ctx.measureText('Plus').width;
     const x0 = cx - (wMobile + wPlus) / 2;
-    careText(ctx, 'Mobile Care ', x0, 250, 76, 800, CARE_RED);
-    careText(ctx, 'Plus', x0 + wMobile, 250, 76, 800, '#1f1f23');
-    let sub = `${o.deviceLabel || ''} • ราคาเครื่อง ${careFmt(o.cashPrice)} บาท`;
-    let subSize = 26; ctx.font = `400 ${subSize}px Prompt, sans-serif`;
+    careText(ctx, 'Mobile Care ', x0, 250, 68, 800, CARE_RED);
+    careText(ctx, 'Plus', x0 + wMobile, 250, 68, 800, '#1f1f23');
+    const sub = `${o.deviceLabel || ''} • ราคาเครื่อง ${careFmt(o.cashPrice)} บาท`;
+    let subSize = 24; ctx.font = `400 ${subSize}px Prompt, sans-serif`;
     while (ctx.measureText(sub).width > TW - 120 && subSize > 16) { subSize -= 1; ctx.font = `400 ${subSize}px Prompt, sans-serif`; }
-    careText(ctx, sub, cx, 298, subSize, 400, '#777', 'center');
+    careText(ctx, sub, cx, 304, subSize, 400, '#888', 'center');
 
     // เส้นปรุ + รอยบากข้างตั๋ว
     const perf = y => {
-      ctx.save(); ctx.strokeStyle = '#f4a0a4'; ctx.lineWidth = 4; ctx.setLineDash([14, 10]);
-      ctx.beginPath(); ctx.moveTo(TX + 30, y); ctx.lineTo(TX + TW - 30, y); ctx.stroke(); ctx.restore();
-      ctx.fillStyle = CARE_RED; ctx.beginPath(); ctx.arc(TX, y, 20, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(TX + TW, y, 20, 0, 7); ctx.fill();
+      ctx.save(); ctx.strokeStyle = '#f4b6b9'; ctx.lineWidth = 4; ctx.setLineDash([14, 10]);
+      ctx.beginPath(); ctx.moveTo(TX + 34, y); ctx.lineTo(TX + TW - 34, y); ctx.stroke(); ctx.restore();
+      ctx.fillStyle = CARE_RED; ctx.beginPath(); ctx.arc(TX, y, 26, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(TX + TW, y, 26, 0, 7); ctx.fill();
     };
-    perf(336); perf(527);
+    perf(337); perf(527);
 
     // ค่าบริการ
     const badgeY = CARE_PAID_BADGE_AT_TOP ? 356 : 410;
-    ctx.fillStyle = '#e6f6ec'; careRoundRect(ctx, 66, badgeY, 168, 40, 20); ctx.fill();
-    careText(ctx, '✔ ชำระแล้ว', 150, badgeY + 29, 24, 700, '#16a34a', 'center');
-    careText(ctx, 'ค่าบริการประกัน', 66, 450, 28, 400, '#444');
-    careText(ctx, 'คุ้มครองทันที', 66, 494, 28, 400, '#444');
-    ctx.font = '800 40px Prompt, sans-serif';
+    ctx.fillStyle = '#dcf5e5'; careRoundRect(ctx, 76, badgeY, 152, 48, 24); ctx.fill();
+    careText(ctx, '✔ ชำระแล้ว', 152, badgeY + 33, 22, 700, '#15803d', 'center');
+    careText(ctx, 'ค่าบริการประกัน', 76, 444, 26, 400, '#888');
+    careText(ctx, 'คุ้มครองทันที', 76, 494, 26, 400, '#888');
+    careText(ctx, 'บาท', 1204, 466, 34, 800, CARE_RED, 'right');
+    ctx.font = '800 34px Prompt, sans-serif';
     const bahtW = ctx.measureText('บาท').width;
-    careText(ctx, 'บาท', 1204, 490, 40, 800, CARE_RED, 'right');
-    careText(ctx, careFmt(o.fee), 1204 - bahtW - 14, 492, 130, 800, CARE_RED, 'right');
+    careText(ctx, careFmt(o.fee), 1204 - bahtW - 12, 470, 112, 800, CARE_RED, 'right');
 
     // แถวเคลมซ่อม / เปลี่ยนเครื่อง
-    const row = (cy, title, subtitle, extra) => {
-      careText(ctx, title, 320, cy - 4, 34, 700, '#1f1f23');
-      careText(ctx, subtitle, 320, cy + 32, 22, 400, '#8a8a90');
-      ctx.font = '600 26px Prompt, sans-serif';
+    const row = (titleY, title, subtitle, extra) => {
+      careText(ctx, title, 284, titleY, 28, 700, '#1f1f23');
+      careText(ctx, subtitle, 284, titleY + 38, 21, 400, '#999');
+      ctx.font = '700 22px Prompt, sans-serif';
       const bw = ctx.measureText('บาท').width;
-      careText(ctx, 'บาท', 1204, cy + 14, 26, 600, '#1f1f23', 'right');
-      careText(ctx, '+' + careFmt(extra), 1204 - bw - 12, cy + 18, 60, 800, '#1f1f23', 'right');
+      careText(ctx, 'บาท', 1204, titleY + 36, 22, 700, '#1f1f23', 'right');
+      careText(ctx, '+' + careFmt(extra), 1204 - bw - 10, titleY + 36, 52, 800, '#1f1f23', 'right');
     };
-    // ไอคอนซ่อม: เครื่องจอแตก + ประแจที่มุมขวาล่าง
-    careCrackedPhone(ctx, 100, 560, 60, 104, CARE_RED, 8); careWrench(ctx, 134, 612, 52);
-    row(608, 'เคลมซ่อมเครื่อง', 'จ่ายเพิ่มเมื่อเข้าศูนย์บริการ', o.repair);
-    ctx.fillStyle = '#ececef'; ctx.fillRect(64, 677, TW - 52, 2);
-    // ไอคอนเปลี่ยน: เครื่องจอแตก -> ลูกศร -> เครื่องใหม่
-    careCrackedPhone(ctx, 72, 692, 60, 104, CARE_RED, 8); careArrow(ctx, 146, 214, 744); careCleanPhone(ctx, 226, 692, 60, 104, CARE_RED, 8);
-    row(746, 'เปลี่ยนเครื่องใหม่', 'จ่ายเพิ่มเมื่อเข้าศูนย์ (กรณีซ่อมไม่ได้)', o.swap);
+    careCrackedPhone(ctx, 135, 570, 50, 78, CARE_RED, 6); careWrench(ctx, 156, 604, 42);
+    row(600, 'เคลมซ่อมเครื่อง', 'จ่ายเพิ่มเมื่อเข้าศูนย์บริการ', o.repair);
+    ctx.fillStyle = '#f1dfe3'; ctx.fillRect(76, 676, 1128, 2);
+    careCrackedPhone(ctx, 84, 707, 50, 78, CARE_RED, 6); careArrow(ctx, 144, 196, 746); careCleanPhone(ctx, 204, 710, 46, 74, CARE_RED, 6);
+    row(738, 'เปลี่ยนเครื่องใหม่', 'จ่ายเพิ่มเมื่อเข้าศูนย์ (กรณีซ่อมไม่ได้)', o.swap);
 
     // แถบสิทธิประโยชน์สีชมพู
-    ctx.fillStyle = '#fdecee'; ctx.fillRect(TX, 843, TW, 180);
-    const colX = [TX + TW / 6, TX + TW / 2, TX + TW * 5 / 6];
-    careShield(ctx, colX[0], 884, 34); careRider(ctx, colX[1], 880); careStore(ctx, colX[2], 878);
-    careText(ctx, '12 เดือน', colX[0], 968, 32, 800, CARE_RED, 'center'); careText(ctx, 'ไม่จำกัดจำนวนครั้ง', colX[0], 1004, 22, 400, '#666', 'center');
-    careText(ctx, 'ฟรี', colX[1], 968, 32, 800, CARE_RED, 'center');       careText(ctx, 'รับ-ส่งถึงบ้าน', colX[1], 1004, 22, 400, '#666', 'center');
-    careText(ctx, 'ศูนย์มาตรฐาน', colX[2], 968, 32, 800, CARE_RED, 'center'); careText(ctx, 'ซ่อมโดยผู้เชี่ยวชาญ', colX[2], 1004, 22, 400, '#666', 'center');
+    ctx.fillStyle = '#fff5f4'; ctx.fillRect(TX, 842, TW, 182);
+    const colX = [246, 640, 1034];
+    careShield(ctx, colX[0], 892, 30); careRider(ctx, colX[1], 893); careStore(ctx, colX[2], 890);
+    const perk = (x, t1, t2) => { careText(ctx, t1, x, 962, 28, 800, CARE_RED, 'center'); careText(ctx, t2, x, 998, 22, 400, '#333', 'center'); };
+    perk(colX[0], '12 เดือน', 'ไม่จำกัดจำนวนครั้ง'); perk(colX[1], 'ฟรี', 'รับ-ส่งถึงบ้าน'); perk(colX[2], 'ศูนย์มาตรฐาน', 'ซ่อมโดยผู้เชี่ยวชาญ');
 
     // ขั้นตอนเคลม 4 ข้อ
     const steps = [['โทร 02 483-7979', 'จ-ศ 9.00-18.00'], ['เจ้าหน้าที่ไปรับ', 'ถึงบ้าน'], ['ส่งซ่อมที่', 'ศูนย์บริการ'], ['ส่งคืนเครื่อง', 'ถึงบ้าน']];
-    steps.forEach((s, i) => {
-      const x = TX + TW * (i * 2 + 1) / 8;
-      ctx.fillStyle = CARE_RED; ctx.beginPath(); ctx.arc(x, 1060, 21, 0, 7); ctx.fill();
-      careText(ctx, String(i + 1), x, 1069, 24, 700, '#fff', 'center');
-      careText(ctx, s[0], x, 1114, 22, 400, '#555', 'center');
-      careText(ctx, s[1], x, 1144, 22, 400, '#555', 'center');
+    steps.forEach((st, i) => {
+      const x = 196 + i * 296;
+      ctx.fillStyle = CARE_RED; ctx.beginPath(); ctx.arc(x, 1070, 24, 0, 7); ctx.fill();
+      careText(ctx, String(i + 1), x, 1078, 22, 700, '#fff', 'center');
+      careText(ctx, st[0], x, 1124, 22, 400, '#222', 'center');
+      careText(ctx, st[1], x, 1154, 22, 400, '#222', 'center');
     });
 
-    careText(ctx, 'เปลี่ยนเครื่องใหม่ (กรณีซ่อมไม่ได้) จำกัด 1 ครั้ง • เงื่อนไขเป็นไปตามที่บริษัทกำหนด', cx, 1226, 22, 400, 'rgba(255,255,255,.92)', 'center');
+    careText(ctx, 'เปลี่ยนเครื่องใหม่ (กรณีซ่อมไม่ได้) จำกัด 1 ครั้ง • เงื่อนไขเป็นไปตามที่บริษัทกำหนด', cx, 1232, 21, 400, 'rgba(255,255,255,.92)', 'center');
     return cv.toDataURL('image/png');
   }
 
@@ -3029,9 +3025,19 @@
           <div style="font-size:12.5px; color:#b45309; background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:8px 10px; margin-bottom:10px;">⚠️ ต้องอัปโหลดภาพก่อน จึงจะกรอกฟอร์มของคิวนี้ได้</div>
           <input type="file" id="gateCam" accept="image/*" capture="environment" style="display:none">
           <input type="file" id="gateFile" accept="image/*" style="display:none">
-          <div style="display:flex; gap:10px; margin-top:6px;">
-            <button type="button" id="gateBtnCam" style="flex:1; background:#dc2626; color:#fff; border:none; border-radius:14px; padding:14px 6px; font-weight:700; font-size:15px; cursor:pointer;"><div style="font-size:26px;">📷</div>ถ่ายภาพ</button>
-            <button type="button" id="gateBtnFile" style="flex:1; background:#fff; color:#dc2626; border:2px solid #dc2626; border-radius:14px; padding:12px 6px; font-weight:700; font-size:15px; cursor:pointer;"><div style="font-size:26px;">🖼️</div>เลือกไฟล์</button>
+          <div class="device-select-container" style="margin-top:6px; gap:12px;">
+            <div class="device-card-btn" id="gateBtnCam" style="min-height:150px; padding:22px 10px 18px;">
+              <div class="device-icon-box">
+                <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.6"/></svg>
+              </div>
+              <div><div class="device-card-title">ถ่ายภาพ</div><div class="device-badge-tag" style="margin-top:6px;">เปิดกล้อง</div></div>
+            </div>
+            <div class="device-card-btn" id="gateBtnFile" style="min-height:150px; padding:22px 10px 18px;">
+              <div class="device-icon-box">
+                <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg>
+              </div>
+              <div><div class="device-card-title">เลือกไฟล์</div><div class="device-badge-tag" style="margin-top:6px;">จากเครื่อง</div></div>
+            </div>
           </div>
           <div style="font-size:12px; color:#94a3b8; margin-top:10px; text-align:center;">ภาพใช้อ่านค่าในเครื่องนี้เท่านั้น ไม่ถูกบันทึกหรือส่งให้ลูกค้า</div>
         </div>`,
@@ -3275,8 +3281,11 @@
       imeiInput.removeAttribute('oninput');
       imeiInput.removeAttribute('onkeypress');
 
-      document.getElementById('ocrSection').style.display = 'block';
+      document.getElementById('ocrSection').style.display = 'none';   // IMEI/Serial มาจากภาพสัญญา ไม่ต้องสแกนซ้ำ
       document.getElementById('scanStatus').innerText = '';
+      // ช่องติ๊กยินยอมให้ลูกค้าติ๊กเองในหน้าลูกค้าเท่านั้น หน้าพนักงานไม่แสดงและไม่บังคับ
+      document.getElementById('consentBlock').style.display = 'none';
+      document.getElementById('retentionNotice').style.display = 'none';
 
       for (let i = 1; i <= 9; i++) {
         const badge = document.getElementById(`badge-${i}`);
@@ -3354,6 +3363,8 @@
     CONTRACT_SCAN = null;
     document.getElementById('mainForm').reset();
     document.getElementById('verifyPanel').style.display = 'none';
+    document.getElementById('consentBlock').style.display = '';
+    document.getElementById('retentionNotice').style.display = '';
     document.getElementById('btnBackToDash').style.display = 'none';
     document.getElementById('btnChangeDevice').style.display = 'inline-flex';
     setCustomerTodayDate();
