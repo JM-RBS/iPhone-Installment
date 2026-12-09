@@ -3182,6 +3182,50 @@
     });
   }
 
+  // ---- OCR หน้าสัญญา: เตรียมตัวอ่านล่วงหน้า (โหลดภาษาครั้งเดียว) + แสดงเปอร์เซ็นต์ ----
+  let OCR_WORKER_PROMISE = null;
+  let OCR_PROGRESS_CB = null;
+  function ocrLogger(m) {
+    if (!OCR_PROGRESS_CB || !m) return;
+    const p = Math.max(0, Math.min(1, Number(m.progress) || 0));
+    const st = String(m.status || '');
+    if (st === 'recognizing text') OCR_PROGRESS_CB(30 + p * 70, 'กำลังอ่านข้อความในภาพ');
+    else if (st.indexOf('language') >= 0) OCR_PROGRESS_CB(8 + p * 17, 'กำลังโหลดชุดภาษา (ครั้งแรกจะนานกว่าปกติ)');
+    else if (st.indexOf('initializ') >= 0) OCR_PROGRESS_CB(25 + p * 5, 'กำลังเตรียมระบบอ่านภาพ');
+    else if (st.indexOf('loading tesseract') >= 0) OCR_PROGRESS_CB(p * 8, 'กำลังเตรียมระบบอ่านภาพ');
+  }
+  function preloadOcrWorker() {
+    if (OCR_WORKER_PROMISE) return OCR_WORKER_PROMISE;
+    OCR_WORKER_PROMISE = (async () => {
+      if (typeof Tesseract === 'undefined' || !Tesseract.createWorker) throw new Error('no-tesseract');
+      const w = Tesseract.createWorker({ logger: ocrLogger });
+      await w.load();
+      await w.loadLanguage('eng+tha');
+      await w.initialize('eng+tha');
+      return w;
+    })();
+    OCR_WORKER_PROMISE.catch(() => { OCR_WORKER_PROMISE = null; });
+    return OCR_WORKER_PROMISE;
+  }
+  async function ocrRecognize(canvas) {
+    try {
+      const w = await preloadOcrWorker();
+      return await w.recognize(canvas);
+    } catch (e) {
+      OCR_WORKER_PROMISE = null;
+      return await Tesseract.recognize(canvas, 'eng+tha', { logger: ocrLogger });
+    }
+  }
+  function setOcrProgress(pct, label) {
+    const v = Math.max(0, Math.min(100, Math.round(pct)));
+    const bar = document.getElementById('gateBar');
+    const num = document.getElementById('gatePct');
+    const txt = document.getElementById('gateProgress');
+    if (bar) bar.style.width = v + '%';
+    if (num) num.textContent = v + '%';
+    if (txt && label) txt.textContent = label;
+  }
+
   function startProcessCase(index) {
     const c = GLOBAL_DATA.pendingCases[index];
     if (!c) return;
@@ -3224,6 +3268,7 @@
       cancelButtonColor: '#64748b',
       allowOutsideClick: false,
       didOpen: () => {
+        preloadOcrWorker().catch(() => {});
         const onPick = e => { const f = e.target.files && e.target.files[0]; if (f) handleContractFile(f, index); };
         document.getElementById('gateCam').addEventListener('change', onPick);
         document.getElementById('gateFile').addEventListener('change', onPick);
@@ -3240,28 +3285,32 @@
   async function handleContractFile(file, index) {
     Swal.fire({
       title: 'กำลังอ่านภาพสัญญา',
-      html: '<div id="gateProgress" style="font-size:14px; color:#334155;">⏳ กำลังเตรียมภาพ...</div>',
+      html: `<div style="font-size:14px; color:#334155;">
+          <div id="gateProgress" style="margin-bottom:10px;">กำลังเตรียมภาพ</div>
+          <div style="height:14px; background:#e2e8f0; border-radius:999px; overflow:hidden;"><div id="gateBar" style="height:100%; width:0%; background:#ef333a; border-radius:999px; transition:width .25s;"></div></div>
+          <div id="gatePct" style="margin-top:8px; font-size:22px; font-weight:800; color:#991b1b;">0%</div>
+          <div style="margin-top:4px; font-size:12px; color:#94a3b8;">กรุณารอสักครู่ ระบบกำลังทำงานอยู่ ไม่ได้ค้าง</div>
+        </div>`,
       showConfirmButton: false,
-      allowOutsideClick: false,
-      didOpen: () => Swal.showLoading()
+      allowOutsideClick: false
     });
+    OCR_PROGRESS_CB = setOcrProgress;
     const c = GLOBAL_DATA.pendingCases[index];
     const isPad = String((c && c.model) || '').toLowerCase().includes('ipad');
     let parsed = { contractNo: '', deviceId: '', cashPrice: null, careFee: null };
     let thumb = '';
     try {
+      setOcrProgress(2, 'กำลังเตรียมภาพ');
       const processed = await preprocessImage(file);
       thumb = await makeThumbDataUrl(processed.originalDataUrl);
-      const ocr = await Tesseract.recognize(processed.canvas, 'eng+tha', {
-        logger: m => {
-          const el = document.getElementById('gateProgress');
-          if (el && m.status === 'recognizing text') el.textContent = `⏳ AI กำลังอ่านข้อความ (${Math.round(m.progress * 100)}%)...`;
-        }
-      });
+      setOcrProgress(6, 'กำลังเตรียมระบบอ่านภาพ');
+      const ocr = await ocrRecognize(processed.canvas);
       parsed = parseContractText(ocr.data.text || '', isPad);
     } catch (err) {
       console.error(err);
     }
+    OCR_PROGRESS_CB = null;
+    setOcrProgress(100, 'อ่านเสร็จแล้ว');
     applyContractScan(index, Object.assign({ thumbDataUrl: thumb }, parsed));
   }
 
