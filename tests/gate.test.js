@@ -270,3 +270,32 @@ test('gate: upload buttons locked until the paid-down-payment checkbox is ticked
   await app.page.click('#gatePaidCheck');
   assert.strictEqual(await ev(() => getComputedStyle(document.getElementById('gateBtnCam')).pointerEvents), 'none');
 });
+
+test('gate OCR: shows percentage progress and reuses one preloaded worker', async () => {
+  await ev(() => {
+    window.__created = 0; window.__seen = [];
+    window.Tesseract = { createWorker: (o) => {
+      window.__created++;
+      return {
+        load: async () => { o.logger({ status: 'loading tesseract core', progress: 1 }); },
+        loadLanguage: async () => { o.logger({ status: 'loading language traineddata', progress: 1 }); },
+        initialize: async () => { o.logger({ status: 'initializing api', progress: 1 }); },
+        recognize: async () => {
+          for (const p of [0.25, 0.5, 1]) { o.logger({ status: 'recognizing text', progress: p }); window.__seen.push(document.getElementById('gatePct').textContent); await new Promise(r => setTimeout(r, 30)); }
+          return { data: { text: 'เลขที่สัญญา 2512340012\nIMEI 356789012345678' } };
+        }
+      };
+    } };
+    startProcessCase(0);
+  });
+  await app.page.waitForSelector('#gatePaidCheck');
+  const file = await ev(async () => {
+    const c = document.createElement('canvas'); c.width = 600; c.height = 900; c.getContext('2d').fillRect(0, 0, 50, 50);
+    const b = await new Promise(r => c.toBlob(r, 'image/png')); window.__f = new File([b], 'a.png', { type: 'image/png' }); return true;
+  });
+  await ev(() => { handleContractFile(window.__f, 0); });
+  await app.page.waitForFunction(() => window.__seen.length === 3);
+  const seen = await ev(() => window.__seen);
+  assert.deepStrictEqual(seen.map(x => parseInt(x)), [48, 65, 100]);
+  assert.strictEqual(await ev(() => window.__created), 1);
+});
