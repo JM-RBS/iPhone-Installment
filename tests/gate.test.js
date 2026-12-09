@@ -70,6 +70,9 @@ test('OCR found nothing: price from customer choice (locked), submit blocked', a
   await app.page.waitForTimeout(1200);
   assert.strictEqual(await ev(() => document.getElementById('verifyContractNo').value), '');
   assert.equal(await ev(() => document.getElementById('verifyCashPrice').readOnly), true);
+  // ค่าประกันที่อ่านไม่ได้ถูกเติมจากตาราง (24,900 บาท -> 2,000) พร้อมคำเตือนให้ตรวจกับสัญญา
+  assert.strictEqual(await ev(() => document.getElementById('verifyCareFee').value), '2,000');
+  assert.match(await ev(() => document.getElementById('careWarn').textContent), /ตารางราคา/);
   const v = await ev(() => validateStaffProcess());
   assert.strictEqual(v.ok, false);
 });

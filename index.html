@@ -3263,7 +3263,9 @@
       contractNo: scan.contractNo || '',
       deviceId: scan.deviceId || '',
       cashPrice: sysPrice || scan.cashPrice || null,
-      careFee: scan.careFee || null,
+      // อ่านค่าประกันจากภาพไม่ได้ -> เติมจากตารางตามราคาเครื่องให้ก่อน แล้วให้พนักงานตรวจกับสัญญา
+      careFee: scan.careFee || ((getCareTier(sysPrice || scan.cashPrice) || {}).fee) || null,
+      careFeeAuto: !scan.careFee && !!getCareTier(sysPrice || scan.cashPrice),
       priceFromSystem: !!sysPrice,
       priceRead: !!scan.cashPrice
     };
@@ -3287,6 +3289,9 @@
     const tier = getCareTier(price);
     const notes = [];
     let mismatch = false;
+    if (CONTRACT_SCAN && CONTRACT_SCAN.careFeeAuto && fee === CONTRACT_SCAN.careFee) {
+      notes.push('อ่านค่า Mobile Care Plus จากภาพไม่ได้ ระบบใส่ค่าตามตารางราคาให้ก่อน กรุณาเทียบกับหน้าสัญญาจริง');
+    }
     if (!tier) {
       notes.push('ระบุราคาเครื่องเพื่อคำนวณ Mobile Care Plus');
     } else if (fee) {
