@@ -142,3 +142,31 @@ test('getCareTierByFee: image numbers follow the contract fee row of the poster 
   assert.strictEqual(r[2], null);
   assert.strictEqual(r[3], null);
 });
+
+// ป้ายค่าประกันอ่านเพี้ยน / ตัวเลขคนละบรรทัด: ใช้ยอดที่ตรงกับตารางค่าบริการ
+const OCR_FEE_GARBLED = `เลขที่สัญญา : 12610000001
+IMEI: 356789012345678
+ราคาเงินสด : 52,900.00 บาท
+ราคาเช่าซื้อ : 76,014.00 บาท
+ยอดสุทธิเงินดาวน์ : 15,870.00 บาท
+Mobile Care Pius
+3,600.00 บาท
+ส่วนลด : 0.00 บาท
+ยอดสุทธิสินเชื่อ : 60,144.00 บาท
+ค่าบริการแพลตฟอร์ม 300.00 บาท`;
+
+test('parseContractText: care fee label garbled, value on next line', async () => {
+  const r = await ev(t => parseContractText(t, false), OCR_FEE_GARBLED);
+  assert.strictEqual(r.careFee, 3600);
+  assert.strictEqual(r.contractNo, '12610000001');
+  assert.strictEqual(r.deviceId, '356789012345678');
+});
+
+test('parseContractText: care fee found by table amount when label is unreadable', async () => {
+  const r = await ev(() => [
+    parseContractText('ราคาเงินสด 52,900.00\nxxxx 3.600.00 บาท\n300.00 บาท\n15,870.00', false).careFee,
+    parseContractText('ราคาเงินสด 19,900.00\nyyy 1 600.00 บาท\n5,970.00', false).careFee,
+    parseContractText('ยอด 76,014.00 บาท 60,144.00 บาท', false).careFee,
+  ]);
+  assert.deepStrictEqual(r, [3600, 1600, null]);
+});
