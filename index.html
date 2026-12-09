@@ -2106,7 +2106,7 @@
 
       const cashPrice = readVerifyNumber('verifyCashPrice');
       const careFee = readVerifyNumber('verifyCareFee');
-      const careTier = getCareTier(cashPrice);
+      const careTier = getCareTierByFee(careFee) || getCareTier(cashPrice);
       let careImage = '';
       try {
         careImage = await renderCareImage({ deviceLabel: CURRENT_PROCESS_CASE.model, cashPrice: cashPrice, fee: careFee, repair: careTier.repair, swap: careTier.swap });
@@ -2877,6 +2877,14 @@
     { maxPrice: 100000,   fee: 4400, repair: 2500, swap: 4000 },
     { maxPrice: Infinity, fee: 5000, repair: 3000, swap: 4500 }
   ];
+
+  // หาแถวในตารางจากค่าบริการ (แต่ละแถวมีค่าบริการไม่ซ้ำกัน) ใช้ให้ภาพประกันตรงกับตัวเลขในสัญญา
+  function getCareTierByFee(fee) {
+    const f = Number(fee);
+    if (!f) return null;
+    const i = CARE_TIERS.findIndex(t => t.fee === f);
+    return i < 0 ? null : { fee: CARE_TIERS[i].fee, repair: CARE_TIERS[i].repair, swap: CARE_TIERS[i].swap, index: i };
+  }
 
   function getCareTier(cashPrice) {
     const price = Number(cashPrice);
