@@ -187,8 +187,8 @@
       -webkit-backdrop-filter: blur(10px);
       border: 1.5px solid rgba(226, 232, 240, 0.9);
       color: #334155;
-      padding: 8px 16px;
-      border-radius: 12px;
+      padding: 8px 18px;
+      border-radius: 9999px;
       font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
@@ -452,8 +452,8 @@
       background: #ffffff;
       color: #dc2626;
       border: 1.5px solid #f87171;
-      padding: 7px 16px;
-      border-radius: 10px;
+      padding: 7px 18px;
+      border-radius: 9999px;
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
@@ -548,7 +548,7 @@
       background: #dc2626;
       color: #ffffff;
       border: none;
-      border-radius: 15px;
+      border-radius: 9999px;
       font-size: 16.5px;
       font-weight: 700;
       cursor: pointer;
@@ -614,7 +614,7 @@
       border: none;
       width: 100%;
       padding: 12px;
-      border-radius: 12px;
+      border-radius: 9999px;
       margin-top: 12px;
       font-weight: 600;
       font-size: 14px;
@@ -878,6 +878,63 @@
       font-weight: 700;
     }
 
+    /* กล่องหมายเหตุสีเหลือง (ใช้กับการยินยอมของลูกค้า) */
+    .notice-note-box.is-yellow {
+      border-left-color: #f59e0b;
+      background: #fffbeb;
+      border-radius: 0 16px 16px 0;
+      padding: 12px 14px;
+    }
+
+    /* ช่องติ๊ก: มุมมน ติ๊กถูกเป็นเส้นสีเขียว */
+    input[type="checkbox"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      flex: none;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      background-color: #ffffff;
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: 78%;
+      cursor: pointer;
+      vertical-align: middle;
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    input[type="checkbox"]:checked {
+      border-color: #22c55e;
+      background-color: #f0fdf4;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316a34a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+    }
+    input[type="checkbox"]:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.2);
+    }
+
+    /* ไอคอนเส้นบางในกรอบโปร่งแสง (Liquid Glass) แทนอีโมจิ */
+    .ico-glass {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.85), rgba(255,255,255,0.35));
+      border: 1px solid rgba(255,255,255,0.9);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255,255,255,0.9);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      vertical-align: middle;
+      flex: none;
+    }
+    .ico-glass svg { width: 16px; height: 16px; fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+    .ico-ok svg { stroke: #16a34a; }
+    .ico-warn svg { stroke: #d97706; }
+    .ico-red svg { stroke: #dc2626; }
+    .req-star { color: #dc2626; font-weight: 700; }
+
     @media (max-width: 480px) {
       .prohibition-box { padding: 12px 14px; gap: 12px; }
       .prohibition-text { font-size: 14.5px; }
@@ -904,7 +961,7 @@
 
   <div class="minimal-selector-pill">
     <div class="pill-title">
-      <span>📱</span> กรุณาเลือกประเภทสินค้าเพื่อทำสัญญาผ่อนชำระ
+      <span style="display:inline-flex;vertical-align:middle;margin-right:6px"><span class="ico-glass ico-red"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></svg></span></span> กรุณาเลือกประเภทสินค้าเพื่อทำสัญญาผ่อนชำระ
     </div>
     <div class="pill-desc">
       ระบบจะแสดงข้อกำหนดและเงื่อนไขสัญญา MDM Lock ตามประเภทอุปกรณ์ที่ท่านเลือก
@@ -963,7 +1020,7 @@
 
   <div class="alert-banner-box" id="formSubtitleBox">
     <div class="alert-banner-title" id="formSubtitle">
-      <span>⚠️</span> เพื่อผลประโยชน์ของท่าน (ผู้เช่าซื้อ)
+      <span style="display:inline-flex;vertical-align:middle;margin-right:6px"><span class="ico-glass ico-warn"><svg viewBox="0 0 24 24"><path d="M12 8v5"/><path d="M12 16.5v.01"/><path d="M10.3 4.5L3.5 17a2 2 0 001.7 3h13.6a2 2 0 001.7-3L13.7 4.5a2 2 0 00-3.4 0z"/></svg></span></span> เพื่อผลประโยชน์ของท่าน (ผู้เช่าซื้อ)
     </div>
     <div class="alert-banner-detail" id="formSubtitleDetail">
       โปรดอ่านและรับทราบเงื่อนไขด้วยตนเองทุกข้อ
@@ -1008,7 +1065,7 @@
       <div style="position: relative; width: 100%;">
         <input type="email" id="custEmail" required placeholder="example@email.com" autocomplete="email" lang="en" inputmode="email" autocapitalize="none" spellcheck="false" oninput="this.value=this.value.replace(/[^\x20-\x7E]/g, '')" onkeypress="return event.charCode >= 32 && event.charCode <= 126">
         <span id="emailVerifiedBadge" style="display: none; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; align-items: center; gap: 4px; pointer-events: none;">
-          ✓ Verified
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> Verified
         </span>
       </div>
       <div id="emailDropdown" class="ios-dropdown"></div>
@@ -1027,19 +1084,19 @@
     </div>
 
     <div id="verifyPanel" style="display: none; margin: 6px 0 18px 0; padding: 14px; background: #f0fdf4; border: 1.5px solid #bbf7d0; border-radius: 16px;">
-      <div style="font-weight: 700; color: #166534; font-size: 15.5px; margin-bottom: 10px;">✅ ตรวจสอบข้อมูลจากภาพสัญญา</div>
+      <div style="font-weight: 700; color: #166534; font-size: 15.5px; margin-bottom: 10px;"><span style="display:inline-flex;vertical-align:middle;margin-right:8px"><span class="ico-glass ico-ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span>ตรวจสอบข้อมูลจากภาพสัญญา</div>
       <div style="display: flex; gap: 12px; align-items: flex-start;">
         <img id="verifyThumb" alt="ภาพสัญญา" style="display: none; flex: none; width: 92px; border-radius: 10px; border: 1px solid #cbd5e1;">
         <div style="flex: 1; min-width: 0;">
-          <label class="field-label" style="font-size: 13px;" for="verifyContractNo">เลขที่สัญญา *</label>
+          <label class="field-label" style="font-size: 13px;" for="verifyContractNo">เลขที่สัญญา <span class="req-star">*</span></label>
           <input type="text" id="verifyContractNo" inputmode="numeric" autocomplete="off" style="font-weight: 700;">
           <div id="verifyReadHint" style="font-size: 12px; color: #16a34a; margin: 4px 0 10px 0;"></div>
-          <label class="field-label" style="font-size: 13px;" for="verifyCashPrice">ราคาเครื่องตามสัญญา (บาท)</label>
+          <label class="field-label" style="font-size: 13px;" for="verifyCashPrice">ราคาเครื่อง (ตามที่ลูกค้าเลือก)</label>
           <input type="text" id="verifyCashPrice" inputmode="numeric" autocomplete="off" oninput="refreshCareCheck()">
         </div>
       </div>
       <div style="margin-top: 12px;">
-        <label class="field-label" style="font-size: 13px;" for="verifyCareFee">ค่า Mobile Care Plus ตามสัญญา (บาท)</label>
+        <label class="field-label" style="font-size: 13px;" for="verifyCareFee">ค่า Mobile Care Plus ตามสัญญา (บาท) <span class="req-star">*</span></label>
         <input type="text" id="verifyCareFee" inputmode="numeric" autocomplete="off" oninput="refreshCareCheck()">
         <div id="careTierInfo" style="font-size: 12.5px; color: #166534; margin-top: 6px;"></div>
         <div id="careWarn" style="display: none; margin-top: 10px; padding: 10px 12px; background: #fff7ed; border: 1.5px solid #fdba74; border-radius: 12px; font-size: 13.5px; color: #9a3412; line-height: 1.5;"></div>
@@ -1137,21 +1194,21 @@
       </div>
     </div>
 
-    <div id="consentBlock" style="margin: 20px 0 10px 0; padding: 14px; background: #fff1f2; border: 1.5px solid #fecdd3; border-radius: 14px;">
-      <div style="font-weight: 700; font-size: 15.5px; color: #991b1b; margin-bottom: 4px;">การยินยอม</div>
-      <div style="font-size: 14px; color: #334155; line-height: 1.6;">
+    <div id="consentBlock" class="notice-note-box is-yellow" style="margin: 20px 0 10px 0;">
+      <div class="notice-note-title">การยินยอม</div>
+      <div class="notice-note-desc">
         ข้าพเจ้ายืนยันว่าได้อ่าน ทำความเข้าใจ และเห็นว่าถูกต้องตามเจตนารมณ์ จึงยอมรับเงื่อนไขทั้งหมดด้วยความสมัครใจ พร้อมลงลายมือชื่อต่อหน้าพยาน
       </div>
-      <label style="display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; font-size: 14px; color: #1e293b; cursor: pointer;">
-        <input type="checkbox" id="consentCheck1" style="width: 22px; height: 22px; accent-color: #dc2626; flex: none; margin-top: 2px;">
-        <span>ข้าพเจ้ายืนยันว่าได้อ่าน ทำความเข้าใจ และยอมรับเงื่อนไขข้างต้นทั้งหมด</span>
+      <label style="display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; cursor: pointer;" class="notice-note-desc">
+        <input type="checkbox" id="consentCheck1" style="margin-top: 2px;">
+        <span>ข้าพเจ้ายืนยันว่าได้อ่าน ทำความเข้าใจ และ<span class="notice-note-highlight">ยอมรับเงื่อนไขข้างต้นทั้งหมด</span></span>
       </label>
-      <label style="display: flex; gap: 10px; align-items: flex-start; margin-top: 10px; font-size: 14px; color: #1e293b; cursor: pointer;">
-        <input type="checkbox" id="consentCheck2" style="width: 22px; height: 22px; accent-color: #dc2626; flex: none; margin-top: 2px;">
-        <span>ข้าพเจ้ารับทราบว่า ลายมือชื่อที่เขียนบนหน้าจอนี้ ใช้เป็นลายมือชื่ออิเล็กทรอนิกส์ได้</span>
+      <label style="display: flex; gap: 10px; align-items: flex-start; margin-top: 10px; cursor: pointer;" class="notice-note-desc">
+        <input type="checkbox" id="consentCheck2" style="margin-top: 2px;">
+        <span>ข้าพเจ้ารับทราบว่า ลายมือชื่อที่เขียนบนหน้าจอนี้ ใช้เป็น<span class="notice-note-highlight">ลายมือชื่ออิเล็กทรอนิกส์</span>ได้</span>
       </label>
     </div>
-    <div id="retentionNotice" style="font-size: 12.5px; color: #64748b; text-align: center; margin: 0 0 12px 0;">🗑️ ข้อมูลของท่านจะถูกลบอัตโนมัติภายใน 90 วัน</div>
+    <div id="retentionNotice" style="font-size: 12.5px; color: #64748b; text-align: center; margin: 0 0 12px 0;">ข้อมูลของท่านจะถูกลบอัตโนมัติภายใน <span class="notice-note-highlight">90 วัน</span></div>
 
     <button type="submit" class="btn-submit" id="mainSubmitBtn">ยืนยันและรับทราบเงื่อนไข</button>
   </form>
@@ -3093,9 +3150,9 @@
       thumbDataUrl: scan.thumbDataUrl || '',
       contractNo: scan.contractNo || '',
       deviceId: scan.deviceId || '',
-      cashPrice: scan.cashPrice || sysPrice,
+      cashPrice: sysPrice || scan.cashPrice || null,
       careFee: scan.careFee || null,
-      priceFromSystem: !scan.cashPrice && !!sysPrice,
+      priceFromSystem: !!sysPrice,
       priceRead: !!scan.cashPrice
     };
     Swal.close();
@@ -3108,6 +3165,7 @@
   }
 
   // อัปเดตกล่องเตือน/ข้อมูลตาราง Care Plus ตามราคาและค่าบริการที่พนักงานเห็นอยู่
+  const ICON_WARN_HTML = '<span class="ico-glass ico-warn"><svg viewBox="0 0 24 24"><path d="M12 8v5"/><path d="M12 16.5v.01"/><path d="M10.3 4.5L3.5 17a2 2 0 001.7 3h13.6a2 2 0 001.7-3L13.7 4.5a2 2 0 00-3.4 0z"/></svg></span>&nbsp;';
   function refreshCareCheck() {
     const box = document.getElementById('careWarn');
     const confirmWrap = document.getElementById('careConfirmWrap');
@@ -3117,9 +3175,6 @@
     const tier = getCareTier(price);
     const notes = [];
     let mismatch = false;
-    if (CONTRACT_SCAN && CONTRACT_SCAN.priceFromSystem) {
-      notes.push('ไม่พบราคาเครื่องในภาพ จึงใช้ราคาจากระบบ กรุณาเทียบกับหน้าสัญญาจริง');
-    }
     if (!tier) {
       notes.push('ระบุราคาเครื่องเพื่อคำนวณ Mobile Care Plus');
     } else if (fee) {
@@ -3130,7 +3185,7 @@
       }
     }
     box.style.display = notes.length ? 'block' : 'none';
-    box.innerHTML = notes.map(n => '⚠️ ' + escapeHtml(n)).join('<br>');
+    box.innerHTML = notes.map(n => ICON_WARN_HTML + escapeHtml(n)).join('<br>');
     confirmWrap.style.display = mismatch ? 'flex' : 'none';
     if (!mismatch) document.getElementById('careConfirm').checked = false;
     const info = document.getElementById('careTierInfo');
@@ -3141,7 +3196,10 @@
     const s = CONTRACT_SCAN;
     document.getElementById('verifyPanel').style.display = 'block';
     document.getElementById('verifyContractNo').value = s.contractNo;
-    document.getElementById('verifyCashPrice').value = s.cashPrice ? careFmt(s.cashPrice) : '';
+    const priceEl = document.getElementById('verifyCashPrice');
+    priceEl.value = s.cashPrice ? careFmt(s.cashPrice) : '';
+    priceEl.readOnly = !!s.priceFromSystem;
+    priceEl.style.background = s.priceFromSystem ? '#f1f5f9' : '';
     document.getElementById('verifyCareFee').value = s.careFee ? careFmt(s.careFee) : '';
     document.getElementById('careConfirm').checked = false;
     const th = document.getElementById('verifyThumb');
@@ -3245,7 +3303,7 @@
       document.getElementById('custEmail').value = CURRENT_PROCESS_CASE.email;
       document.getElementById('custEmail').disabled = true;
       document.getElementById('custEmail').style.paddingRight = "105px";
-      document.getElementById('labelEmail').innerHTML = 'E-mail <span class="field-hint" style="color: #059669; font-weight: 500;">✅ ยืนยันตัวตนผ่าน OTP แล้ว (Verified)</span>';
+      document.getElementById('labelEmail').innerHTML = 'E-mail <span class="field-hint" style="color: #059669; font-weight: 500;"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> ยืนยันตัวตนผ่าน OTP แล้ว (Verified)</span>';
       const emailBadge = document.getElementById('emailVerifiedBadge');
       if (emailBadge) emailBadge.style.display = 'inline-flex';
 
@@ -3381,7 +3439,7 @@
     bannerBox.style.borderColor = "#e2e8f0";
     bannerBox.style.boxShadow = "none";
     document.getElementById('formSubtitle').style.color = "#dc2626";
-    document.getElementById('formSubtitle').innerHTML = `<span>⚠️</span> เพื่อผลประโยชน์ของท่าน (ผู้เช่าซื้อ)`;
+    document.getElementById('formSubtitle').innerHTML = `<span style="display:inline-flex;vertical-align:middle;margin-right:6px"><span class="ico-glass ico-warn"><svg viewBox="0 0 24 24"><path d="M12 8v5"/><path d="M12 16.5v.01"/><path d="M10.3 4.5L3.5 17a2 2 0 001.7 3h13.6a2 2 0 001.7-3L13.7 4.5a2 2 0 00-3.4 0z"/></svg></span></span> เพื่อผลประโยชน์ของท่าน (ผู้เช่าซื้อ)`;
     document.getElementById('formSubtitleDetail').style.color = "#b91c1c";
     document.getElementById('formSubtitleDetail').textContent = "โปรดอ่านและรับทราบเงื่อนไขด้วยตนเองทุกข้อ";
 

@@ -65,11 +65,11 @@ test('scan from case A is not reused for case B', async () => {
   assert.strictEqual(await formVisible(), false);
 });
 
-test('OCR found nothing: fields empty, system price flagged, submit blocked', async () => {
+test('OCR found nothing: price from customer choice (locked), submit blocked', async () => {
   await ev(() => applyContractScan(0, { thumbDataUrl: '', contractNo: '', deviceId: '', cashPrice: null, careFee: null }));
   await app.page.waitForTimeout(1200);
   assert.strictEqual(await ev(() => document.getElementById('verifyContractNo').value), '');
-  assert.match(await ev(() => document.getElementById('careWarn').textContent), /ราคาจากระบบ/);
+  assert.equal(await ev(() => document.getElementById('verifyCashPrice').readOnly), true);
   const v = await ev(() => validateStaffProcess());
   assert.strictEqual(v.ok, false);
 });
