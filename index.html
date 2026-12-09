@@ -569,6 +569,15 @@
       box-shadow: 0 8px 20px rgba(220, 38, 38, 0.4);
     }
 
+    /* ยังกรอก/ทำไม่ครบ: ปุ่มเป็นสีเทา (ยังกดได้ เพื่อให้ระบบบอกว่าขาดอะไร) */
+    .btn-submit.is-incomplete,
+    .btn-submit.is-incomplete:hover {
+      background: #cbd5e1;
+      color: #64748b;
+      box-shadow: none;
+      transform: none;
+    }
+
     .btn-submit:disabled {
       opacity: 0.65;
       cursor: not-allowed;
@@ -1956,6 +1965,40 @@
   function toggleSaveSig() {
     safeStorageSet('jaymart_staff_save_check', document.getElementById('saveSigCheck').checked);
   }
+
+
+  // ปุ่มส่งเป็นสีเทาจนกว่าจะทำครบทุกอย่างที่บังคับ แล้วค่อยเป็นสีแดง
+  function isFormReady() {
+    const v = id => (document.getElementById(id) || {}).value || '';
+    if (CURRENT_MODE === 'CUSTOMER') {
+      if (!v('custName').trim()) return false;
+      const card = v('custCard').trim();
+      if (!/^\d{13}$/.test(card) || !isValidThaiIdCard(card)) return false;
+      if (!/^\d{10}$/.test(v('custPhone').trim())) return false;
+      if (!isValidEmail(v('custEmail').trim())) return false;
+      if (!v('custModel')) return false;
+      for (let i = 1; i <= 9; i++) {
+        const b = document.getElementById('badge-' + i);
+        if (!b || b.getAttribute('data-checked') !== 'true') return false;
+      }
+      return consentAccepted() && custSigDrawn;
+    }
+    if (CURRENT_MODE === 'STAFF_PROCESS') {
+      return validateStaffProcess().ok && !!v('procStaffSelect') &&
+        isValidEmail(v('custEmail').trim()) && staffSigDrawn;
+    }
+    return true;
+  }
+
+  function updateSubmitState() {
+    const btn = document.getElementById('mainSubmitBtn');
+    if (!btn) return;
+    btn.classList.toggle('is-incomplete', !isFormReady());
+  }
+  ['input', 'change', 'click', 'touchend', 'pointerup'].forEach(ev =>
+    document.getElementById('mainForm').addEventListener(ev, () => setTimeout(updateSubmitState, 0)));
+  setInterval(updateSubmitState, 400);
+  updateSubmitState();
 
   // ==============================================================================================
   // ⭐️ Submit Form (Customer / Staff Process) ⭐️
