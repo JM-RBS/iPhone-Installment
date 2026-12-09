@@ -7,6 +7,7 @@
 
   <!-- Fonts -->
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700;800&display=swap" rel="stylesheet">
 
   <!-- Libraries & LINE LIFF SDK -->
   <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
@@ -1025,6 +1026,30 @@
       <input type="text" id="custPrice" disabled value="0">
     </div>
 
+    <div id="verifyPanel" style="display: none; margin: 6px 0 18px 0; padding: 14px; background: #f0fdf4; border: 1.5px solid #bbf7d0; border-radius: 16px;">
+      <div style="font-weight: 700; color: #166534; font-size: 15.5px; margin-bottom: 10px;">✅ ตรวจสอบข้อมูลจากภาพสัญญา</div>
+      <div style="display: flex; gap: 12px; align-items: flex-start;">
+        <img id="verifyThumb" alt="ภาพสัญญา" style="display: none; flex: none; width: 92px; border-radius: 10px; border: 1px solid #cbd5e1;">
+        <div style="flex: 1; min-width: 0;">
+          <label class="field-label" style="font-size: 13px;" for="verifyContractNo">เลขที่สัญญา *</label>
+          <input type="text" id="verifyContractNo" inputmode="numeric" autocomplete="off" style="font-weight: 700;">
+          <div id="verifyReadHint" style="font-size: 12px; color: #16a34a; margin: 4px 0 10px 0;"></div>
+          <label class="field-label" style="font-size: 13px;" for="verifyCashPrice">ราคาเครื่องตามสัญญา (บาท)</label>
+          <input type="text" id="verifyCashPrice" inputmode="numeric" autocomplete="off" oninput="refreshCareCheck()">
+        </div>
+      </div>
+      <div style="margin-top: 12px;">
+        <label class="field-label" style="font-size: 13px;" for="verifyCareFee">ค่า Mobile Care Plus ตามสัญญา (บาท)</label>
+        <input type="text" id="verifyCareFee" inputmode="numeric" autocomplete="off" oninput="refreshCareCheck()">
+        <div id="careTierInfo" style="font-size: 12.5px; color: #166534; margin-top: 6px;"></div>
+        <div id="careWarn" style="display: none; margin-top: 10px; padding: 10px 12px; background: #fff7ed; border: 1.5px solid #fdba74; border-radius: 12px; font-size: 13.5px; color: #9a3412; line-height: 1.5;"></div>
+        <label id="careConfirmWrap" style="display: none; gap: 8px; align-items: center; margin-top: 8px; font-size: 13.5px; color: #9a3412; cursor: pointer;">
+          <input type="checkbox" id="careConfirm" style="width: 20px; height: 20px; accent-color: #ea580c;"> ตรวจสอบกับสัญญาแล้ว ใช้ค่าตามสัญญา
+        </label>
+      </div>
+      <div style="font-size: 12.5px; color: #64748b; margin-top: 10px;">ตรวจกับหน้าจอจริงอีกครั้ง ถ้าตัวเลขผิดให้แก้ได้เลย ถ้าถูกต้องกดส่งได้ทันที</div>
+    </div>
+
     <div class="input-group">
       <label class="field-label" id="labelImei">
         หมายเลข IMEI
@@ -1080,13 +1105,6 @@
       </div>
     </div>
 
-    <div style="margin: 20px 0 14px 0; padding: 14px; background: #fff1f2; border: 1.5px solid #fecdd3; border-radius: 14px;">
-      <div style="font-weight: 700; font-size: 15.5px; color: #991b1b; margin-bottom: 4px;">การยินยอม</div>
-      <div style="font-size: 14px; color: #334155; line-height: 1.6;">
-        ข้าพเจ้ายืนยันว่าได้อ่าน ทำความเข้าใจ และเห็นว่าถูกต้องตามเจตนารมณ์ จึงยอมรับเงื่อนไขทั้งหมดด้วยความสมัครใจ พร้อมลงลายมือชื่อต่อหน้าพยาน
-      </div>
-    </div>
-
     <div class="input-group" style="margin-top: 18px;">
       <label class="field-label">ลงชื่อผู้รับทราบ (ลูกค้า) *</label>
       <div class="canvas-container" id="custSigContainer">
@@ -1118,6 +1136,22 @@
         </div>
       </div>
     </div>
+
+    <div id="consentBlock" style="margin: 20px 0 10px 0; padding: 14px; background: #fff1f2; border: 1.5px solid #fecdd3; border-radius: 14px;">
+      <div style="font-weight: 700; font-size: 15.5px; color: #991b1b; margin-bottom: 4px;">การยินยอม</div>
+      <div style="font-size: 14px; color: #334155; line-height: 1.6;">
+        ข้าพเจ้ายืนยันว่าได้อ่าน ทำความเข้าใจ และเห็นว่าถูกต้องตามเจตนารมณ์ จึงยอมรับเงื่อนไขทั้งหมดด้วยความสมัครใจ พร้อมลงลายมือชื่อต่อหน้าพยาน
+      </div>
+      <label style="display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; font-size: 14px; color: #1e293b; cursor: pointer;">
+        <input type="checkbox" id="consentCheck1" style="width: 22px; height: 22px; accent-color: #dc2626; flex: none; margin-top: 2px;">
+        <span>ข้าพเจ้ายืนยันว่าได้อ่าน ทำความเข้าใจ และยอมรับเงื่อนไขข้างต้นทั้งหมด</span>
+      </label>
+      <label style="display: flex; gap: 10px; align-items: flex-start; margin-top: 10px; font-size: 14px; color: #1e293b; cursor: pointer;">
+        <input type="checkbox" id="consentCheck2" style="width: 22px; height: 22px; accent-color: #dc2626; flex: none; margin-top: 2px;">
+        <span>ข้าพเจ้ารับทราบว่า ลายมือชื่อที่เขียนบนหน้าจอนี้ ใช้เป็นลายมือชื่ออิเล็กทรอนิกส์ได้</span>
+      </label>
+    </div>
+    <div id="retentionNotice" style="font-size: 12.5px; color: #64748b; text-align: center; margin: 0 0 12px 0;">🗑️ ข้อมูลของท่านจะถูกลบอัตโนมัติภายใน 90 วัน</div>
 
     <button type="submit" class="btn-submit" id="mainSubmitBtn">ยืนยันและรับทราบเงื่อนไข</button>
   </form>
@@ -1898,6 +1932,7 @@
         if (!b || b.getAttribute('data-checked') !== 'true') allChecked = false;
       }
       if (!allChecked) return Swal.fire({ icon: 'warning', title: 'อ่านเงื่อนไขไม่ครบ', text: 'กรุณากดดูรายละเอียดและรับทราบเงื่อนไขให้ครบทั้ง 9 ข้อครับ', confirmButtonColor: '#dc2626' });
+      if (!consentAccepted()) return Swal.fire({ icon: 'warning', title: 'กรุณาติ๊กยืนยันการยินยอม', text: 'ต้องติ๊กทั้ง 2 ช่องก่อนจึงจะส่งสัญญาได้ครับ', confirmButtonColor: '#dc2626' });
 
       if (!custSigDrawn) return Swal.fire({ icon: 'warning', title: 'กรุณาเซ็นชื่อ', text: 'รบกวนลงลายเซ็นในกรอบด้านล่างด้วยครับ', confirmButtonColor: '#dc2626' });
 
@@ -1926,19 +1961,16 @@
       const curDateTh = document.getElementById('custDate').value.trim() || (CURRENT_PROCESS_CASE ? CURRENT_PROCESS_CASE.dateTh : getTodayThaiDateStr());
 
       const isPad = isIpadMode();
-      if (!isPad && !/^\d{15}$/.test(imei)) {
-        return Swal.fire({ icon: 'warning', title: 'IMEI ไม่ถูกต้อง', text: 'กรุณาระบุตัวเลข IMEI เครื่อง iPhone ให้ครบถ้วน 15 หลักครับ', confirmButtonColor: '#dc2626' });
-      }
-      if (isPad && (!imei || imei.length < 8)) {
-        return Swal.fire({ icon: 'warning', title: 'IMEI / Serial ไม่ถูกต้อง', text: 'กรุณาระบุตัวเลข IMEI หรือหมายเลขเครื่อง Serial ให้ถูกต้องครับ', confirmButtonColor: '#dc2626' });
-      }
+      const check = validateStaffProcess();
+      if (!check.ok) return Swal.fire({ icon: 'warning', title: check.title, text: check.message, confirmButtonColor: '#dc2626' });
+      if (!consentAccepted()) return Swal.fire({ icon: 'warning', title: 'กรุณาติ๊กยืนยันการยินยอม', text: 'ต้องติ๊กทั้ง 2 ช่องก่อนจึงจะส่งสัญญาได้ครับ', confirmButtonColor: '#dc2626' });
       if (!staffName) return Swal.fire({ icon: 'warning', title: 'กรุณาเลือกชื่อพนักงาน', confirmButtonColor: '#dc2626' });
       if (!isValidEmail(custEmail)) return Swal.fire({ icon: 'warning', title: 'กรุณาระบุอีเมลลูกค้าให้ถูกต้อง', confirmButtonColor: '#dc2626' });
       if (!staffSigDrawn) return Swal.fire({ icon: 'warning', title: 'กรุณาเซ็นชื่อพนักงาน', confirmButtonColor: '#dc2626' });
 
       const compressedSig = getCompressedCanvasData('staffSigPad');
       if (document.getElementById('saveSigCheck').checked) {
-        safeStorageSet('jaymart_staff_saved_sig', compressedSig);
+        saveStaffSig(compressedSig);
       }
 
       IS_SUBMITTING = true;
@@ -1947,13 +1979,24 @@
 
       Swal.fire({ title: 'กำลังส่งอีเมลสัญญา...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
 
+      const cashPrice = readVerifyNumber('verifyCashPrice');
+      const careFee = readVerifyNumber('verifyCareFee');
+      const careTier = getCareTier(cashPrice);
+      let careImage = '';
+      try {
+        careImage = await renderCareImage({ deviceLabel: CURRENT_PROCESS_CASE.model, cashPrice: cashPrice, fee: careFee, repair: careTier.repair, swap: careTier.swap });
+      } catch (imgErr) { console.error(imgErr); }
+
       const payload = {
         ...CURRENT_PROCESS_CASE,
         dateTh: curDateTh,
         imei: imei,
         email: custEmail,
         staffName: staffName,
-        staffSig: compressedSig
+        staffSig: compressedSig,
+        contractNo: document.getElementById('verifyContractNo').value.trim(),
+        serialLabel: isPad ? 'Serial Number' : 'หมายเลข IMEI',
+        careImage: careImage
       };
 
       try {
@@ -2104,7 +2147,7 @@
     }
 
     if (res.staffSig && typeof res.staffSig === 'string' && res.staffSig.startsWith('data:image')) {
-      safeStorageSet('jaymart_staff_saved_sig', res.staffSig);
+      saveStaffSig(res.staffSig);
       safeStorageSet('jaymart_staff_save_check', 'true');
     }
 
@@ -2126,7 +2169,7 @@
       document.getElementById('navBtn').textContent = '👤 กลับหน้าเลือกอุปกรณ์';
       IS_STAFF_VIEW = true;
       updateAdminBellUI();
-      openProcessCase(redirectIndex);
+      startProcessCase(redirectIndex);
     } else {
       if (targetRef || targetRow) {
         Swal.fire({ icon: 'info', title: 'ไม่พบคิวงานในระบบ', text: 'คิวงานนี้อาจทำรายการสำเร็จหรือถูกยกเลิกไปแล้วครับ', confirmButtonColor: '#dc2626' });
@@ -2340,7 +2383,7 @@
           <div style="font-weight:600; font-size:15.5px; color:#1e293b;">${escapeHtml(c.fullName)}</div>
           <div style="font-size:13.5px; color:#475569; margin:6px 0;">📱 รุ่น: ${escapeHtml(c.model)}</div>
           <div style="font-size:12px; color:#94a3b8; font-weight:500;">Ref: ${escapeHtml(c.refId)} | วันที่: ${escapeHtml(c.dateTh)}</div>
-          <button type="button" class="btn-process" onclick="openProcessCase(${idx})">ดำเนินการเพื่อลง IMEI</button>
+          <button type="button" class="btn-process" onclick="startProcessCase(${idx})">ดำเนินการเพื่อลง IMEI</button>
         </div>`;
     });
   }
@@ -2690,9 +2733,471 @@
     handleImeiDetected(selectedImei, "เลือกหมายเลขสำเร็จ!");
   }
 
+  // ==============================================================================================
+  // ⭐️ Mobile Care Plus: ตารางราคา, อ่านภาพสัญญา RocketBoost, ภาพ Care Plus 1:1 ⭐️
+  // ==============================================================================================
+  // ราคาเครื่อง (บาท) -> ค่าบริการ / ค่าซ่อมเพิ่ม / ค่าเปลี่ยนเครื่องเพิ่ม (ตามโปสเตอร์ Mobile Care Plus)
+  const CARE_TIERS = [
+    { maxPrice: 15000,    fee: 1200, repair: 500,  swap: 1000 },
+    { maxPrice: 22000,    fee: 1600, repair: 700,  swap: 1200 },
+    { maxPrice: 25000,    fee: 2000, repair: 900,  swap: 1400 },
+    { maxPrice: 36000,    fee: 2400, repair: 1100, swap: 1600 },
+    { maxPrice: 40000,    fee: 2800, repair: 1300, swap: 2000 },
+    { maxPrice: 50000,    fee: 3200, repair: 1500, swap: 2500 },
+    { maxPrice: 60000,    fee: 3600, repair: 2000, swap: 3000 },
+    { maxPrice: 80000,    fee: 4000, repair: 2200, swap: 3500 },
+    { maxPrice: 100000,   fee: 4400, repair: 2500, swap: 4000 },
+    { maxPrice: Infinity, fee: 5000, repair: 3000, swap: 4500 }
+  ];
+
+  function getCareTier(cashPrice) {
+    const price = Number(cashPrice);
+    if (!isFinite(price) || price <= 0) return null;
+    const index = CARE_TIERS.findIndex(t => price <= t.maxPrice);
+    const t = CARE_TIERS[index];
+    return { fee: t.fee, repair: t.repair, swap: t.swap, index: index };
+  }
+
+  function checkCareFee(cashPrice, screenshotFee) {
+    const tier = getCareTier(cashPrice);
+    const expectedFee = tier ? tier.fee : null;
+    if (screenshotFee === null || screenshotFee === undefined || expectedFee === null) return { ok: true, expectedFee: expectedFee };
+    return { ok: Number(screenshotFee) === expectedFee, expectedFee: expectedFee };
+  }
+
+  function normalizeOcrDigits(text) {
+    return String(text || '').replace(/[๐-๙]/g, d => String('๐๑๒๓๔๕๖๗๘๙'.indexOf(d)));
+  }
+
+  function parseMoney(str) {
+    const n = Number(String(str || '').replace(/[^0-9]/g, ''));
+    return n > 0 ? n : null;
+  }
+
+  // อ่านค่าจากข้อความ OCR ของหน้า "สัญญาเสร็จสมบูรณ์" ค่าที่ไม่มั่นใจจะคืนว่าง ให้พนักงานกรอกเอง
+  function parseContractText(text, isPad) {
+    const t = normalizeOcrDigits(text);
+    const out = { contractNo: '', deviceId: '', cashPrice: null, careFee: null };
+
+    const noMatch = /(?:เลขที่สัญญา|เลขสัญญา|Contract\s*(?:No\.?|Number)?)\s*[:：]?\s*([0-9][0-9\- ]{3,22}[0-9])/i.exec(t);
+    if (noMatch) out.contractNo = noMatch[1].replace(/[^0-9]/g, '');
+
+    if (isPad) {
+      const serial = /(?:SERIAL(?:\s*(?:NUMBER|NO\.?))?|S\/N|ซีเรียล)\s*[:：\-]?\s*([A-Z0-9]{8,14})\b/i.exec(t);
+      if (serial) out.deviceId = serial[1].toUpperCase();
+    }
+    if (!out.deviceId) {
+      const labeled = /IMEI(?:\/MEID)?(?:\s*[12])?\s*[:：\-]?\s*([0-9]{15})/i.exec(t);
+      if (labeled) out.deviceId = labeled[1];
+    }
+    if (!out.deviceId) {
+      const candidates = extractImeiFromText(t, isPad);
+      if (candidates.length === 1) out.deviceId = candidates[0];
+    }
+
+    const price = /(?:ราคาเครื่อง|ราคาสินค้า|ราคาเงินสด)[^0-9\n]{0,20}([0-9][0-9,]{2,8})/.exec(t);
+    if (price) out.cashPrice = parseMoney(price[1]);
+    const fee = /(?:Mobile\s*Care\s*Plus|Care\s*Plus|ค่าบริการประกัน)[^0-9\n]{0,30}([0-9][0-9,]{2,6})/i.exec(t);
+    if (fee) out.careFee = parseMoney(fee[1]);
+    return out;
+  }
+
+  // ==============================================================================================
+  // ⭐️ ภาพ Mobile Care Plus (Canvas 2D, 1280x1280) ⭐️
+  // ==============================================================================================
+  const CARE_LOGO_B64 = 'data:image/png;base64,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';
+  const CARE_RED = '#e31b23';
+  const CARE_PAID_BADGE_AT_TOP = true;   // ตำแหน่งป้าย "ชำระแล้ว": บนสุดของฝั่งซ้าย (ปรับที่นี่ที่เดียว)
+
+  function careFmt(n) { return Number(n).toLocaleString('en-US'); }
+
+  function loadCareImage(src) {
+    return new Promise(resolve => { const i = new Image(); i.onload = () => resolve(i); i.onerror = () => resolve(null); i.src = src; });
+  }
+
+  function careRoundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function careText(ctx, text, x, y, size, weight, color, align) {
+    ctx.font = `${weight} ${size}px Prompt, "Noto Sans Thai", Sarabun, sans-serif`;
+    ctx.fillStyle = color;
+    ctx.textAlign = align || 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(text, x, y);
+  }
+
+  function careCrackedPhone(ctx, x, y, w, h, color, lw) {
+    ctx.save();
+    ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    careRoundRect(ctx, x, y, w, h, w * 0.18); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x + w * 0.62, y + 2); ctx.lineTo(x + w * 0.45, y + h * 0.3); ctx.lineTo(x + w * 0.6, y + h * 0.45);
+    ctx.lineTo(x + w * 0.35, y + h * 0.72); ctx.lineTo(x + w * 0.5, y + h - 2);
+    ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + w * 0.45, y + h * 0.3); ctx.lineTo(x + 2, y + h * 0.42); ctx.stroke();
+    ctx.restore();
+  }
+
+  function careCleanPhone(ctx, x, y, w, h, color, lw) {
+    ctx.save();
+    ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    careRoundRect(ctx, x, y, w, h, w * 0.18); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + w * 0.35, y + h * 0.1); ctx.lineTo(x + w * 0.65, y + h * 0.1); ctx.stroke();
+    // ประกาย
+    const cx = x + w / 2, cy = y + h * 0.52, r = w * 0.2;
+    ctx.fillStyle = color; ctx.beginPath();
+    ctx.moveTo(cx, cy - r); ctx.quadraticCurveTo(cx, cy, cx + r, cy); ctx.quadraticCurveTo(cx, cy, cx, cy + r);
+    ctx.quadraticCurveTo(cx, cy, cx - r, cy); ctx.quadraticCurveTo(cx, cy, cx, cy - r); ctx.fill();
+    ctx.restore();
+  }
+
+  function careWrench(ctx, x, y, size) {
+    // ประแจเล็กที่มุมขวาล่างของโทรศัพท์ มีขอบขาวให้แยกจากเส้นโทรศัพท์
+    ctx.save(); ctx.lineCap = 'round';
+    for (const [col, lw] of [['#ffffff', 22], [CARE_RED, 12]]) {
+      ctx.strokeStyle = col; ctx.lineWidth = lw;
+      ctx.beginPath(); ctx.moveTo(x, y + size); ctx.lineTo(x + size * 0.8, y + size * 0.2); ctx.stroke();
+    }
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x + size * 0.86, y + size * 0.14, 17, 0, 7); ctx.fill();
+    ctx.strokeStyle = CARE_RED; ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(x + size * 0.86, y + size * 0.14, 11, 0.5, 5.8); ctx.stroke();
+    ctx.restore();
+  }
+
+  function careArrow(ctx, x1, x2, y) {
+    ctx.save(); ctx.strokeStyle = CARE_RED; ctx.fillStyle = CARE_RED; ctx.lineWidth = 10; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2 - 12, y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x2, y); ctx.lineTo(x2 - 24, y - 17); ctx.lineTo(x2 - 24, y + 17); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  function careShield(ctx, cx, cy, s) {
+    ctx.save(); ctx.fillStyle = CARE_RED; ctx.beginPath();
+    ctx.moveTo(cx, cy - s); ctx.lineTo(cx + s * 0.85, cy - s * 0.65); ctx.lineTo(cx + s * 0.8, cy + s * 0.15);
+    ctx.quadraticCurveTo(cx + s * 0.6, cy + s * 0.75, cx, cy + s); 
+    ctx.quadraticCurveTo(cx - s * 0.6, cy + s * 0.75, cx - s * 0.8, cy + s * 0.15);
+    ctx.lineTo(cx - s * 0.85, cy - s * 0.65); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(cx - s * 0.35, cy); ctx.lineTo(cx - s * 0.08, cy + s * 0.28); ctx.lineTo(cx + s * 0.42, cy - s * 0.3); ctx.stroke();
+    ctx.restore();
+  }
+
+  function careRider(ctx, cx, cy) {
+    ctx.save(); ctx.strokeStyle = CARE_RED; ctx.fillStyle = CARE_RED; ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.arc(cx - 30, cy + 22, 13, 0, 7); ctx.stroke();           // ล้อหลัง
+    ctx.beginPath(); ctx.arc(cx + 34, cy + 22, 13, 0, 7); ctx.stroke();           // ล้อหน้า
+    ctx.beginPath(); ctx.moveTo(cx - 30, cy + 22); ctx.lineTo(cx - 8, cy + 22); ctx.lineTo(cx + 8, cy - 2); ctx.lineTo(cx + 34, cy + 22); ctx.stroke(); // ตัวรถ
+    ctx.beginPath(); ctx.moveTo(cx + 8, cy - 2); ctx.lineTo(cx + 20, cy - 24); ctx.lineTo(cx + 34, cy - 24); ctx.stroke(); // แฮนด์
+    ctx.beginPath(); ctx.arc(cx - 6, cy - 22, 9, 0, 7); ctx.fill();                // คนขี่
+    careRoundRect(ctx, cx - 44, cy - 14, 24, 22, 4); ctx.fill();                   // กล่องพัสดุ
+    ctx.restore();
+  }
+
+  function careStore(ctx, cx, cy) {
+    ctx.save(); ctx.fillStyle = CARE_RED;
+    ctx.beginPath(); ctx.moveTo(cx - 40, cy - 6); ctx.lineTo(cx - 32, cy - 30); ctx.lineTo(cx + 32, cy - 30); ctx.lineTo(cx + 40, cy - 6); ctx.closePath(); ctx.fill();
+    for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(cx - 30 + i * 20, cy - 6, 10, 0, Math.PI); ctx.fill(); }
+    ctx.fillRect(cx - 34, cy + 6, 68, 32);
+    ctx.fillStyle = '#fdecee'; ctx.fillRect(cx - 9, cy + 16, 18, 22);
+    ctx.restore();
+  }
+
+  // วาดภาพ Mobile Care Plus ขนาด 1280x1280 คืนค่าเป็น data URL (PNG)
+  async function renderCareImage(o) {
+    try { await Promise.all([document.fonts.load('800 40px Prompt'), document.fonts.load('400 24px Prompt'), document.fonts.load('600 24px Prompt')]); } catch (e) {}
+    const logo = await loadCareImage(CARE_LOGO_B64);
+    const S = 1280;
+    const cv = document.createElement('canvas'); cv.width = S; cv.height = S;
+    const ctx = cv.getContext('2d');
+
+    ctx.fillStyle = CARE_RED; ctx.fillRect(0, 0, S, S);
+    if (logo) { const h = 60, w = logo.width * h / logo.height; ctx.drawImage(logo, (S - w) / 2, 50, w, h); }
+
+    // ตั๋วสีขาว
+    const TX = 38, TY = 150, TW = 1204, TH = 1031, TR = 44;
+    ctx.fillStyle = '#fff'; careRoundRect(ctx, TX, TY, TW, TH, TR); ctx.fill();
+    const cx = S / 2;
+
+    // หัวเรื่อง + เครื่อง/ราคา
+    ctx.font = '800 76px Prompt, "Noto Sans Thai", sans-serif';
+    const wMobile = ctx.measureText('Mobile Care ').width, wPlus = ctx.measureText('Plus').width;
+    const x0 = cx - (wMobile + wPlus) / 2;
+    careText(ctx, 'Mobile Care ', x0, 250, 76, 800, CARE_RED);
+    careText(ctx, 'Plus', x0 + wMobile, 250, 76, 800, '#1f1f23');
+    let sub = `${o.deviceLabel || ''} • ราคาเครื่อง ${careFmt(o.cashPrice)} บาท`;
+    let subSize = 26; ctx.font = `400 ${subSize}px Prompt, sans-serif`;
+    while (ctx.measureText(sub).width > TW - 120 && subSize > 16) { subSize -= 1; ctx.font = `400 ${subSize}px Prompt, sans-serif`; }
+    careText(ctx, sub, cx, 298, subSize, 400, '#777', 'center');
+
+    // เส้นปรุ + รอยบากข้างตั๋ว
+    const perf = y => {
+      ctx.save(); ctx.strokeStyle = '#f4a0a4'; ctx.lineWidth = 4; ctx.setLineDash([14, 10]);
+      ctx.beginPath(); ctx.moveTo(TX + 30, y); ctx.lineTo(TX + TW - 30, y); ctx.stroke(); ctx.restore();
+      ctx.fillStyle = CARE_RED; ctx.beginPath(); ctx.arc(TX, y, 20, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(TX + TW, y, 20, 0, 7); ctx.fill();
+    };
+    perf(336); perf(527);
+
+    // ค่าบริการ
+    const badgeY = CARE_PAID_BADGE_AT_TOP ? 356 : 410;
+    ctx.fillStyle = '#e6f6ec'; careRoundRect(ctx, 66, badgeY, 168, 40, 20); ctx.fill();
+    careText(ctx, '✔ ชำระแล้ว', 150, badgeY + 29, 24, 700, '#16a34a', 'center');
+    careText(ctx, 'ค่าบริการประกัน', 66, 450, 28, 400, '#444');
+    careText(ctx, 'คุ้มครองทันที', 66, 494, 28, 400, '#444');
+    ctx.font = '800 40px Prompt, sans-serif';
+    const bahtW = ctx.measureText('บาท').width;
+    careText(ctx, 'บาท', 1204, 490, 40, 800, CARE_RED, 'right');
+    careText(ctx, careFmt(o.fee), 1204 - bahtW - 14, 492, 130, 800, CARE_RED, 'right');
+
+    // แถวเคลมซ่อม / เปลี่ยนเครื่อง
+    const row = (cy, title, subtitle, extra) => {
+      careText(ctx, title, 320, cy - 4, 34, 700, '#1f1f23');
+      careText(ctx, subtitle, 320, cy + 32, 22, 400, '#8a8a90');
+      ctx.font = '600 26px Prompt, sans-serif';
+      const bw = ctx.measureText('บาท').width;
+      careText(ctx, 'บาท', 1204, cy + 14, 26, 600, '#1f1f23', 'right');
+      careText(ctx, '+' + careFmt(extra), 1204 - bw - 12, cy + 18, 60, 800, '#1f1f23', 'right');
+    };
+    // ไอคอนซ่อม: เครื่องจอแตก + ประแจที่มุมขวาล่าง
+    careCrackedPhone(ctx, 100, 560, 60, 104, CARE_RED, 8); careWrench(ctx, 134, 612, 52);
+    row(608, 'เคลมซ่อมเครื่อง', 'จ่ายเพิ่มเมื่อเข้าศูนย์บริการ', o.repair);
+    ctx.fillStyle = '#ececef'; ctx.fillRect(64, 677, TW - 52, 2);
+    // ไอคอนเปลี่ยน: เครื่องจอแตก -> ลูกศร -> เครื่องใหม่
+    careCrackedPhone(ctx, 72, 692, 60, 104, CARE_RED, 8); careArrow(ctx, 146, 214, 744); careCleanPhone(ctx, 226, 692, 60, 104, CARE_RED, 8);
+    row(746, 'เปลี่ยนเครื่องใหม่', 'จ่ายเพิ่มเมื่อเข้าศูนย์ (กรณีซ่อมไม่ได้)', o.swap);
+
+    // แถบสิทธิประโยชน์สีชมพู
+    ctx.fillStyle = '#fdecee'; ctx.fillRect(TX, 843, TW, 180);
+    const colX = [TX + TW / 6, TX + TW / 2, TX + TW * 5 / 6];
+    careShield(ctx, colX[0], 884, 34); careRider(ctx, colX[1], 880); careStore(ctx, colX[2], 878);
+    careText(ctx, '12 เดือน', colX[0], 968, 32, 800, CARE_RED, 'center'); careText(ctx, 'ไม่จำกัดจำนวนครั้ง', colX[0], 1004, 22, 400, '#666', 'center');
+    careText(ctx, 'ฟรี', colX[1], 968, 32, 800, CARE_RED, 'center');       careText(ctx, 'รับ-ส่งถึงบ้าน', colX[1], 1004, 22, 400, '#666', 'center');
+    careText(ctx, 'ศูนย์มาตรฐาน', colX[2], 968, 32, 800, CARE_RED, 'center'); careText(ctx, 'ซ่อมโดยผู้เชี่ยวชาญ', colX[2], 1004, 22, 400, '#666', 'center');
+
+    // ขั้นตอนเคลม 4 ข้อ
+    const steps = [['โทร 02 483-7979', 'จ-ศ 9.00-18.00'], ['เจ้าหน้าที่ไปรับ', 'ถึงบ้าน'], ['ส่งซ่อมที่', 'ศูนย์บริการ'], ['ส่งคืนเครื่อง', 'ถึงบ้าน']];
+    steps.forEach((s, i) => {
+      const x = TX + TW * (i * 2 + 1) / 8;
+      ctx.fillStyle = CARE_RED; ctx.beginPath(); ctx.arc(x, 1060, 21, 0, 7); ctx.fill();
+      careText(ctx, String(i + 1), x, 1069, 24, 700, '#fff', 'center');
+      careText(ctx, s[0], x, 1114, 22, 400, '#555', 'center');
+      careText(ctx, s[1], x, 1144, 22, 400, '#555', 'center');
+    });
+
+    careText(ctx, 'เปลี่ยนเครื่องใหม่ (กรณีซ่อมไม่ได้) จำกัด 1 ครั้ง • เงื่อนไขเป็นไปตามที่บริษัทกำหนด', cx, 1226, 22, 400, 'rgba(255,255,255,.92)', 'center');
+    return cv.toDataURL('image/png');
+  }
+
+  // ==============================================================================================
+  // ⭐️ บังคับอัปโหลดหน้าสัญญาก่อนดำเนินการคิว + แผงตรวจสอบ ⭐️
+  // ==============================================================================================
+  let CONTRACT_SCAN = null;   // { thumbDataUrl, contractNo, deviceId, cashPrice, careFee, priceFromSystem } อยู่ในหน่วยความจำเท่านั้น
+
+  function makeThumbDataUrl(dataUrl, maxW = 240) {
+    return new Promise(resolve => {
+      const img = new Image();
+      img.onload = () => {
+        const w = Math.min(maxW, img.width);
+        const h = Math.round(img.height * w / img.width);
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(c.toDataURL('image/jpeg', 0.7));
+      };
+      img.onerror = () => resolve('');
+      img.src = dataUrl;
+    });
+  }
+
+  function startProcessCase(index) {
+    const c = GLOBAL_DATA.pendingCases[index];
+    if (!c) return;
+    CONTRACT_SCAN = null;
+    const isPad = String(c.model || '').toLowerCase().includes('ipad');
+    Swal.fire({
+      title: 'อัปโหลดหน้าสัญญา',
+      html: `
+        <div style="text-align:left; font-size:14px; color:#334155; line-height:1.6;">
+          <div style="background:#fff1f2; border:1.5px solid #fecdd3; border-radius:14px; padding:11px 13px; margin-bottom:12px;">
+            <b style="color:#991b1b;">คิวของ: คุณ${escapeHtml(c.fullName)}</b><br><span style="font-size:13px;">${escapeHtml(c.model)}</span>
+          </div>
+          <div style="margin-bottom:10px;">ถ่ายภาพหรืออัปโหลดหน้า <b style="color:#dc2626;">“สัญญาเสร็จสมบูรณ์”</b> จากแอป RocketBoost เพื่อดึงเลขที่สัญญาและ ${isPad ? 'IMEI/Serial' : 'IMEI'} อัตโนมัติ</div>
+          <div style="font-size:12.5px; color:#b45309; background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:8px 10px; margin-bottom:10px;">⚠️ ต้องอัปโหลดภาพก่อน จึงจะกรอกฟอร์มของคิวนี้ได้</div>
+          <input type="file" id="gateCam" accept="image/*" capture="environment" style="display:none">
+          <input type="file" id="gateFile" accept="image/*" style="display:none">
+          <div style="display:flex; gap:10px; margin-top:6px;">
+            <button type="button" id="gateBtnCam" style="flex:1; background:#dc2626; color:#fff; border:none; border-radius:14px; padding:14px 6px; font-weight:700; font-size:15px; cursor:pointer;"><div style="font-size:26px;">📷</div>ถ่ายภาพ</button>
+            <button type="button" id="gateBtnFile" style="flex:1; background:#fff; color:#dc2626; border:2px solid #dc2626; border-radius:14px; padding:12px 6px; font-weight:700; font-size:15px; cursor:pointer;"><div style="font-size:26px;">🖼️</div>เลือกไฟล์</button>
+          </div>
+          <div style="font-size:12px; color:#94a3b8; margin-top:10px; text-align:center;">ภาพใช้อ่านค่าในเครื่องนี้เท่านั้น ไม่ถูกบันทึกหรือส่งให้ลูกค้า</div>
+        </div>`,
+      showConfirmButton: false,
+      showCancelButton: true,
+      cancelButtonText: '← กลับไปคิวงาน',
+      cancelButtonColor: '#64748b',
+      allowOutsideClick: false,
+      didOpen: () => {
+        const onPick = e => { const f = e.target.files && e.target.files[0]; if (f) handleContractFile(f, index); };
+        document.getElementById('gateCam').addEventListener('change', onPick);
+        document.getElementById('gateFile').addEventListener('change', onPick);
+        document.getElementById('gateBtnCam').addEventListener('click', () => document.getElementById('gateCam').click());
+        document.getElementById('gateBtnFile').addEventListener('click', () => document.getElementById('gateFile').click());
+      }
+    });
+  }
+
+  async function handleContractFile(file, index) {
+    Swal.fire({
+      title: 'กำลังอ่านภาพสัญญา',
+      html: '<div id="gateProgress" style="font-size:14px; color:#334155;">⏳ กำลังเตรียมภาพ...</div>',
+      showConfirmButton: false,
+      allowOutsideClick: false,
+      didOpen: () => Swal.showLoading()
+    });
+    const c = GLOBAL_DATA.pendingCases[index];
+    const isPad = String((c && c.model) || '').toLowerCase().includes('ipad');
+    let parsed = { contractNo: '', deviceId: '', cashPrice: null, careFee: null };
+    let thumb = '';
+    try {
+      const processed = await preprocessImage(file);
+      thumb = await makeThumbDataUrl(processed.originalDataUrl);
+      const ocr = await Tesseract.recognize(processed.canvas, 'eng+tha', {
+        logger: m => {
+          const el = document.getElementById('gateProgress');
+          if (el && m.status === 'recognizing text') el.textContent = `⏳ AI กำลังอ่านข้อความ (${Math.round(m.progress * 100)}%)...`;
+        }
+      });
+      parsed = parseContractText(ocr.data.text || '', isPad);
+    } catch (err) {
+      console.error(err);
+    }
+    applyContractScan(index, Object.assign({ thumbDataUrl: thumb }, parsed));
+  }
+
+  // รับผลสแกน (หรือค่าว่างเมื่ออ่านไม่ได้) แล้วเปิดฟอร์มของคิวนั้น
+  function applyContractScan(index, scan) {
+    const c = GLOBAL_DATA.pendingCases[index];
+    if (!c) return;
+    const sysPrice = Number(String(c.price || '').replace(/[^0-9.]/g, '')) || null;
+    CONTRACT_SCAN = {
+      thumbDataUrl: scan.thumbDataUrl || '',
+      contractNo: scan.contractNo || '',
+      deviceId: scan.deviceId || '',
+      cashPrice: scan.cashPrice || sysPrice,
+      careFee: scan.careFee || null,
+      priceFromSystem: !scan.cashPrice && !!sysPrice,
+      priceRead: !!scan.cashPrice
+    };
+    Swal.close();
+    openProcessCase(index);
+  }
+
+  function readVerifyNumber(id) {
+    const n = Number(String(document.getElementById(id).value || '').replace(/[^0-9]/g, ''));
+    return n > 0 ? n : null;
+  }
+
+  // อัปเดตกล่องเตือน/ข้อมูลตาราง Care Plus ตามราคาและค่าบริการที่พนักงานเห็นอยู่
+  function refreshCareCheck() {
+    const box = document.getElementById('careWarn');
+    const confirmWrap = document.getElementById('careConfirmWrap');
+    if (!box) return;
+    const price = readVerifyNumber('verifyCashPrice');
+    const fee = readVerifyNumber('verifyCareFee');
+    const tier = getCareTier(price);
+    const notes = [];
+    let mismatch = false;
+    if (CONTRACT_SCAN && CONTRACT_SCAN.priceFromSystem) {
+      notes.push('ไม่พบราคาเครื่องในภาพ จึงใช้ราคาจากระบบ กรุณาเทียบกับหน้าสัญญาจริง');
+    }
+    if (!tier) {
+      notes.push('ระบุราคาเครื่องเพื่อคำนวณ Mobile Care Plus');
+    } else if (fee) {
+      const chk = checkCareFee(price, fee);
+      if (!chk.ok) {
+        mismatch = true;
+        notes.push(`ค่า Mobile Care Plus ในสัญญา ${careFmt(fee)} บาท ไม่ตรงกับตาราง (ราคา ${careFmt(price)} บาท ควรเป็น ${careFmt(chk.expectedFee)} บาท)`);
+      }
+    }
+    box.style.display = notes.length ? 'block' : 'none';
+    box.innerHTML = notes.map(n => '⚠️ ' + escapeHtml(n)).join('<br>');
+    confirmWrap.style.display = mismatch ? 'flex' : 'none';
+    if (!mismatch) document.getElementById('careConfirm').checked = false;
+    const info = document.getElementById('careTierInfo');
+    info.textContent = tier ? `ตามตารางราคา: ค่าบริการ ${careFmt(tier.fee)} • ซ่อม +${careFmt(tier.repair)} • เปลี่ยนเครื่อง +${careFmt(tier.swap)} บาท` : '';
+  }
+
+  function fillVerifyPanel(isPad) {
+    const s = CONTRACT_SCAN;
+    document.getElementById('verifyPanel').style.display = 'block';
+    document.getElementById('verifyContractNo').value = s.contractNo;
+    document.getElementById('verifyCashPrice').value = s.cashPrice ? careFmt(s.cashPrice) : '';
+    document.getElementById('verifyCareFee').value = s.careFee ? careFmt(s.careFee) : '';
+    document.getElementById('careConfirm').checked = false;
+    const th = document.getElementById('verifyThumb');
+    th.src = s.thumbDataUrl || '';
+    th.style.display = s.thumbDataUrl ? 'block' : 'none';
+    document.getElementById('verifyReadHint').textContent = (s.contractNo && s.deviceId) ? 'อ่านได้จากภาพ ตรวจกับหน้าจอจริงอีกครั้ง' : 'อ่านบางค่าไม่ได้ กรุณากรอกในช่องที่ว่าง';
+    if (s.deviceId) document.getElementById('custImei').value = s.deviceId;
+    refreshCareCheck();
+  }
+
+  // ตรวจข้อมูลก่อนส่งสัญญา (โหมดพนักงาน) คืน { ok, title, message }
+  function validateStaffProcess() {
+    const fail = (title, message) => ({ ok: false, title: title, message: message });
+    if (!CONTRACT_SCAN) return fail('ยังไม่ได้อัปโหลดหน้าสัญญา', 'กรุณากลับไปคิวงานและอัปโหลดภาพหน้าสัญญาเสร็จสมบูรณ์ก่อนครับ');
+    const isPad = isIpadMode();
+    const imei = document.getElementById('custImei').value.trim().toUpperCase();
+    const contractNo = document.getElementById('verifyContractNo').value.trim();
+    if (!/^\d+$/.test(contractNo)) return fail('เลขที่สัญญาไม่ถูกต้อง', 'กรุณาระบุเลขที่สัญญาเป็นตัวเลขให้ตรงกับหน้าสัญญาครับ');
+    if (!isPad && !/^\d{15}$/.test(imei)) return fail('IMEI ไม่ถูกต้อง', 'กรุณาระบุตัวเลข IMEI เครื่อง iPhone ให้ครบถ้วน 15 หลักครับ');
+    if (isPad && (!imei || imei.length < 8)) return fail('IMEI / Serial ไม่ถูกต้อง', 'กรุณาระบุตัวเลข IMEI หรือหมายเลขเครื่อง Serial ให้ถูกต้องครับ');
+    const price = readVerifyNumber('verifyCashPrice');
+    if (!getCareTier(price)) return fail('ราคาเครื่องไม่ถูกต้อง', 'กรุณาระบุราคาเครื่องตามหน้าสัญญาเพื่อคำนวณ Mobile Care Plus ครับ');
+    const fee = readVerifyNumber('verifyCareFee');
+    if (!fee) return fail('ยังไม่ได้ระบุค่า Mobile Care Plus', 'กรุณาระบุค่าบริการ Mobile Care Plus ตามหน้าสัญญาครับ');
+    if (!checkCareFee(price, fee).ok && !document.getElementById('careConfirm').checked) {
+      return fail('ตรวจสอบค่า Mobile Care Plus', 'ค่าบริการไม่ตรงกับตาราง กรุณาแก้ให้ถูกหรือติ๊กยืนยันว่าตรวจกับสัญญาแล้วครับ');
+    }
+    return { ok: true, title: '', message: '' };
+  }
+
+  function consentAccepted() {
+    return document.getElementById('consentCheck1').checked && document.getElementById('consentCheck2').checked;
+  }
+
+  // ==============================================================================================
+  // ⭐️ ลายเซ็นพนักงานที่บันทึกไว้ในเครื่อง หมดอายุใน 90 วัน ⭐️
+  // ==============================================================================================
+  const STAFF_SIG_KEY = 'jaymart_staff_saved_sig';
+  const STAFF_SIG_AT_KEY = 'jaymart_staff_saved_sig_at';
+  const STAFF_SIG_MAX_AGE_MS = 90 * 24 * 60 * 60 * 1000;
+
+  function saveStaffSig(dataUrl) {
+    safeStorageSet(STAFF_SIG_KEY, dataUrl);
+    safeStorageSet(STAFF_SIG_AT_KEY, String(Date.now()));
+  }
+
+  function loadStaffSig() {
+    const sig = safeStorageGet(STAFF_SIG_KEY);
+    if (!sig) return null;
+    const at = Number(safeStorageGet(STAFF_SIG_AT_KEY));
+    if (!at || Date.now() - at > STAFF_SIG_MAX_AGE_MS) {
+      safeStorageRemove(STAFF_SIG_KEY);
+      safeStorageRemove(STAFF_SIG_AT_KEY);
+      return null;
+    }
+    return sig;
+  }
+
   function openProcessCase(index) {
+    if (!GLOBAL_DATA.pendingCases[index]) return;
+    if (!CONTRACT_SCAN) { startProcessCase(index); return; }   // ต้องอัปโหลดหน้าสัญญาก่อนเสมอ
     CURRENT_PROCESS_CASE = GLOBAL_DATA.pendingCases[index];
-    if (!CURRENT_PROCESS_CASE) return;
     CURRENT_MODE = 'STAFF_PROCESS';
 
     const caseModel = String(CURRENT_PROCESS_CASE.model || '');
@@ -2762,6 +3267,8 @@
         document.getElementById('labelImei').innerHTML = 'หมายเลข IMEI <span class="field-hint text-red">*ระบุตัวเลข 15 หลัก</span>';
       }
 
+      fillVerifyPanel(isPad);
+
       imeiInput.maxLength = 20;
       imeiInput.setAttribute('type', 'text');
       imeiInput.removeAttribute('pattern');
@@ -2791,7 +3298,7 @@
 
       setupPad('staffSigPad', ctx => {
         staffCtx = ctx;
-        const savedSig = safeStorageGet('jaymart_staff_saved_sig');
+        const savedSig = loadStaffSig();
         if (savedSig && safeStorageGet('jaymart_staff_save_check') === 'true') {
           document.getElementById('saveSigCheck').checked = true;
           const img = new Image();
@@ -2844,7 +3351,9 @@
   function resetToCustomerMode() {
     CURRENT_MODE = 'CUSTOMER';
     CURRENT_PROCESS_CASE = null;
+    CONTRACT_SCAN = null;
     document.getElementById('mainForm').reset();
+    document.getElementById('verifyPanel').style.display = 'none';
     document.getElementById('btnBackToDash').style.display = 'none';
     document.getElementById('btnChangeDevice').style.display = 'inline-flex';
     setCustomerTodayDate();

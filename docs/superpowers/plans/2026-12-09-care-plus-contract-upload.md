@@ -27,12 +27,25 @@
 - Blurry/rotated screenshot where OCR finds nothing → fields stay empty, staff can type, submit still blocked until both validate (Task 3 test).
 - OCR returns several 15-digit numbers (phone, contract no, IMEI) → must not pick the wrong one silently; labelled value wins, else leave empty (Task 1 test).
 - Cash price missing from screenshot → fallback to the case's `price` with a visible warning, never silent (Task 4 test).
-- Price exactly on a tier edge (15,000 / 15,001 / 22,000 / 22,001) and above the top tier → defined result, no crash (Task 2 test).
+- Price exactly on a tier edge (15,000 / 15,001 / 22,000 / 22,001) and far above the top tier → defined result, no crash (Task 2 test).
 - Staff opens case A, uploads, goes back, opens case B → case B must not reuse A's screenshot/numbers (Task 3 test).
 
-## Blocker to resolve before Task 2 is complete
+## Care table (from the owner's poster, 2026-12-09)
 
-The poster's full 9-tier table (price ceiling, fee, repair extra, swap extra per tier) is not in the repo or spec; only tier 0's boundary and tier 1's values are known. The owner supplies the table; the executor fills `CARE_TIERS` and un-skips the table-completeness test. Do not invent values.
+| cash price (baht) | fee | repair extra | swap extra |
+|---|---|---|---|
+| ≤ 15,000 | 1,200 | 500 | 1,000 |
+| 15,001–22,000 | 1,600 | 700 | 1,200 |
+| 22,001–25,000 | 2,000 | 900 | 1,400 |
+| 25,001–36,000 | 2,400 | 1,100 | 1,600 |
+| 36,001–40,000 | 2,800 | 1,300 | 2,000 |
+| 40,001–50,000 | 3,200 | 1,500 | 2,500 |
+| 50,001–60,000 | 3,600 | 2,000 | 3,000 |
+| 60,001–80,000 | 4,000 | 2,200 | 3,500 |
+| 80,001–100,000 | 4,400 | 2,500 | 4,000 |
+| ≥ 100,001 (open-ended) | 5,000 | 3,000 | 4,500 |
+
+(The poster prints "15,000 - 22,000" for the second row but "ไม่เกิน 15,000" for the first; 15,000 belongs to the first row.)
 
 ## File Structure
 
@@ -63,12 +76,12 @@ The poster's full 9-tier table (price ceiling, fee, repair extra, swap extra per
 - Modify: `index.html`; Test: `tests/care.test.js`
 
 **Interfaces:**
-- Produces: `const CARE_TIERS = [{ maxPrice:number, fee:number, repair:number, swap:number }, …]` ascending; `getCareTier(cashPrice:number) -> {fee,repair,swap,index}|null` (null when price ≤ 0 / NaN or above the top tier); `checkCareFee(cashPrice:number, screenshotFee:number|null) -> { ok:boolean, expectedFee:number|null }`.
+- Produces: `const CARE_TIERS = [{ maxPrice:number, fee:number, repair:number, swap:number }, …]` ascending; `getCareTier(cashPrice:number) -> {fee,repair,swap,index}|null` (null only when price ≤ 0 or NaN; the top tier is open-ended); `checkCareFee(cashPrice:number, screenshotFee:number|null) -> { ok:boolean, expectedFee:number|null }`.
 
-- [ ] **Step 1: Write failing tests:** `getCareTier(15000).index === 0`; `getCareTier(15001)` and `getCareTier(19900)` and `getCareTier(22000)` all equal `{fee:1600,repair:700,swap:1200,index:1}`; `getCareTier(22001).index === 2`; `getCareTier(0) === null`; `getCareTier(1e9) === null`; `checkCareFee(19900,1600).ok === true`; `checkCareFee(19900,1500).ok === false` with `expectedFee === 1600`; `checkCareFee(19900,null).ok === true` (nothing to compare). Table-completeness test (skipped until the owner supplies the poster): `CARE_TIERS.length === 9`.
+- [ ] **Step 1: Write failing tests:** `getCareTier(15000).index === 0`; `getCareTier(15001)` and `getCareTier(19900)` and `getCareTier(22000)` all equal `{fee:1600,repair:700,swap:1200,index:1}`; `getCareTier(22001).index === 2`; `getCareTier(0) === null`; `getCareTier(NaN) === null`; `getCareTier(1e9).index === 9` with fee 5000; `checkCareFee(19900,1600).ok === true`; `checkCareFee(19900,1500).ok === false` with `expectedFee === 1600`; `checkCareFee(19900,null).ok === true` (nothing to compare). Table test: `CARE_TIERS` has 10 rows equal to the table above.
 - [ ] **Step 2: Run** — Expected: FAIL.
-- [ ] **Step 3: Implement** the three items; `CARE_TIERS` holds tier 0 (ceiling 15000, values from owner) and tier 1 (ceiling 22000, 1600/700/1200) plus the remaining poster tiers once supplied.
-- [ ] **Step 4: Run** — Expected: PASS (completeness test skipped, noted in output).
+- [ ] **Step 3: Implement** the three items; `CARE_TIERS` holds the 10 rows of the table above (`maxPrice: Infinity` for the last).
+- [ ] **Step 4: Run** — Expected: PASS.
 - [ ] **Step 5: Commit** `feat: care plus tier table`.
 
 ### Task 3: Upload gate on "ดำเนินการเพื่อลง IMEI"
@@ -149,6 +162,6 @@ The poster's full 9-tier table (price ceiling, fee, repair extra, swap extra per
 **Files:** Test: `tests/gate.test.js`
 
 - [ ] **Step 1:** Add a Playwright flow with `callGasApi` stubbed: login state mocked, open case → gate → inject a scan → fix a wrong IMEI by typing → tick both boxes → sign → submit; assert the captured `submitStaffForm` payload (contract no., serialLabel, 1280×1280 `careImage`, no screenshot data) and that the success dialog appears.
-- [ ] **Step 2:** `node --test tests/` — Expected: all PASS (completeness test skipped until the tier table is supplied).
+- [ ] **Step 2:** `node --test tests/` — Expected: all PASS .
 - [ ] **Step 3:** Take one 2× screenshot of the gate modal and the verify panel on a 390px-wide viewport for the owner.
 - [ ] **Step 4: Commit** `test: end-to-end staff process flow`.
