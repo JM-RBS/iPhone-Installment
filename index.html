@@ -907,6 +907,9 @@
       color: #343a40;
     }
 
+    /* ลิงก์ปกติ = หน้าลูกค้าอย่างเดียว ไม่แสดงปุ่มเข้าส่วนพนักงาน (พนักงานใช้ลิงก์ ?staff=1) */
+    body.customer-link #navBtn { display: none !important; }
+
     .notice-note-highlight {
       color: #e03131;
       font-weight: 700;
@@ -1705,6 +1708,7 @@
     URL_PARAM_STAFF = urlParams.get("staff") || "";
 
     const hasParams = Boolean(URL_PARAM_REF || URL_PARAM_ROW || URL_PARAM_STAFF);
+    document.body.classList.toggle('customer-link', !hasParams);
     if (URL_PARAM_REF || URL_PARAM_ROW) {
       IS_STAFF_VIEW = true;
       window.redirectAfterLogin = { ref: URL_PARAM_REF, row: URL_PARAM_ROW };
@@ -1712,8 +1716,8 @@
       IS_STAFF_VIEW = true;
     }
 
-    // ตรวจสอบ Session ที่ค้างไว้ (อายุ 6 ชั่วโมง)
-    const savedSession = getStoredSession();
+    // ตรวจสอบ Session ที่ค้างไว้ (อายุ 6 ชั่วโมง) เฉพาะลิงก์พนักงาน ลิงก์ปกติเปิดหน้าลูกค้าเสมอ
+    const savedSession = hasParams ? getStoredSession() : null;
     if (savedSession) {
       try {
         const res = await callGasApi("verifySession", { sessionToken: savedSession.sessionToken });

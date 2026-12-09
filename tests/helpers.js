@@ -8,13 +8,14 @@ function swalPath() {
   return require.resolve('sweetalert2/dist/sweetalert2.all.min.js');
 }
 
-async function openApp() {
+async function openApp(query = '', preload) {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await page.route(/^(?!file:)/, r => r.abort());
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  await page.goto('file://' + path.resolve(__dirname, '..', 'index.html'), { waitUntil: 'domcontentloaded' });
+  if (preload) await page.addInitScript(preload);
+  await page.goto('file://' + path.resolve(__dirname, '..', 'index.html') + query, { waitUntil: 'domcontentloaded' });
   await page.addScriptTag({ path: swalPath() });
   await page.waitForTimeout(300);
   // Swal.fire returns a promise that only settles on close; keep page.evaluate from awaiting it.
