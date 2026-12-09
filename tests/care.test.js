@@ -134,3 +134,11 @@ test('parseContractText: contract no. fallback ignores phone numbers and REQ num
   const r = await ev(() => parseContractText('REQ-2026-12-00001\nโทร 0800000000\nรหัส 12600000001', false));
   assert.strictEqual(r.contractNo, '12600000001');
 });
+
+test('getCareTierByFee: image numbers follow the contract fee row of the poster table', async () => {
+  const r = await ev(() => [getCareTierByFee(1600), getCareTierByFee(3600), getCareTierByFee(1700), getCareTierByFee(null)]);
+  assert.deepStrictEqual(r[0], { fee: 1600, repair: 700, swap: 1200, index: 1 });
+  assert.deepStrictEqual(r[1], { fee: 3600, repair: 2000, swap: 3000, index: 6 });
+  assert.strictEqual(r[2], null);
+  assert.strictEqual(r[3], null);
+});
