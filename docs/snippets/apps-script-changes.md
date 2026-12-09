@@ -65,7 +65,6 @@ function formatDeviceIdForEmail_(data) {
 ```js
 const APP_URL_ANDROID = "PUT_PLAY_STORE_URL";
 const APP_URL_IOS = "PUT_APP_STORE_URL";
-const APP_URL_WEB = "https://rocketboost.co.th";
 
 function appButtonsHtml_() {
   const btn = function(label, url) {
@@ -73,7 +72,7 @@ function appButtonsHtml_() {
   };
   return '<div style="text-align:center;margin:0 0 18px 0;">' +
     '<div style="font-weight:700;color:#1e293b;margin-bottom:6px;">ชำระค่างวดผ่านแอป RocketBoost</div>' +
-    btn("Android", APP_URL_ANDROID) + btn("iPhone / iPad", APP_URL_IOS) + btn("เว็บไซต์", APP_URL_WEB) +
+    btn("Android", APP_URL_ANDROID) + btn("iPhone / iPad", APP_URL_IOS) +
     '</div>';
 }
 ```
