@@ -233,3 +233,29 @@ test('changing the staff name swaps the signature on the pad (and clears it whil
   await app.page.waitForTimeout(500);
   assert.strictEqual(await ev(() => staffSigDrawn), false);
 });
+
+test('staff name defaults to the logged-in staff; signatures are prefetched so one change is enough', async () => {
+  const px = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+  await ev(p => {
+    GLOBAL_DATA.staffList = ['พนักงาน ทดสอบ', 'สมหญิง ตัวอย่าง'];
+    document.getElementById('loggedStaffName').textContent = '👤 สมหญิง  ตัวอย่าง ';   // ช่องว่างเกิน ต้องยัง match
+    window.__calls = [];
+    window.callGasApi = async (action, payload) => {
+      window.__calls.push(action);
+      await new Promise(r => setTimeout(r, 400));                   // เซิร์ฟเวอร์ช้า
+      if (action === 'getStaffSignatures') return { success: true, sigs: { 'พนักงาน ทดสอบ': p, 'สมหญิง ตัวอย่าง': '' } };
+      return { success: true, sig: '' };
+    };
+  }, px);
+  await ev(() => startProcessCase(0));
+  await app.page.waitForSelector('#gateCam', { state: 'attached' });
+  await ev(s => applyContractScan(0, s), scanOk);
+  await app.page.waitForTimeout(1500);
+  assert.strictEqual(await ev(() => document.getElementById('procStaffSelect').value), 'สมหญิง ตัวอย่าง');
+  await app.page.waitForTimeout(600);                                // prefetch เสร็จ
+  // เปลี่ยนเป็นคนอื่นครั้งเดียว -> ลายเซ็นต้องขึ้นทันทีโดยไม่ยิงขอซ้ำ
+  await ev(() => { const s = document.getElementById('procStaffSelect'); s.value = 'พนักงาน ทดสอบ'; s.onchange(); });
+  await app.page.waitForTimeout(150);
+  assert.strictEqual(await ev(() => staffSigDrawn), true);
+  assert.deepStrictEqual(await ev(() => window.__calls), ['getStaffSignatures']);
+});
