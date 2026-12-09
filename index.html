@@ -3512,12 +3512,17 @@
         });
       }
 
-      const loggedName = document.getElementById('loggedStaffName').textContent.replace('👤 ', '').trim();
+      // ค่าเริ่มต้น = พนักงานที่ล็อกอินอยู่ (เปลี่ยนเป็นคนอื่นได้ถ้าทำแทน)
+      const sess = getStoredSession();
+      const loggedName = ((sess && sess.staffName) || document.getElementById('loggedStaffName').textContent.replace('👤 ', '')).trim();
       if (loggedName && !loggedName.includes('Admin')) {
-        staffSelect.value = loggedName;
+        const norm = x => String(x || '').replace(/\s+/g, ' ').trim().toLowerCase();
+        const hit = Array.from(staffSelect.options).find(o => o.value && norm(o.value) === norm(loggedName));
+        if (hit) staffSelect.value = hit.value;
       }
       // เปลี่ยนชื่อพนักงาน -> เปลี่ยนลายเซ็นในกรอบเป็นของคนนั้นด้วย
       staffSelect.onchange = () => loadSelectedStaffSignature(staffSelect.value);
+      prefetchStaffSignatures();
 
       const btn = document.getElementById('mainSubmitBtn');
       btn.textContent = 'บันทึกและจัดส่งสัญญา PDF';
@@ -3552,23 +3557,61 @@
     img.src = dataUrl;
   }
 
+  // โหลดลายเซ็นพนักงานทุกคนล่วงหน้าตอนเปิดฟอร์ม (เปลี่ยนชื่อแล้วขึ้นทันที ไม่ต้องรอ/กดซ้ำ)
+  let STAFF_SIG_PREFETCH = null;
+  function prefetchStaffSignatures() {
+    if (STAFF_SIG_PREFETCH) return STAFF_SIG_PREFETCH;
+    STAFF_SIG_PREFETCH = callGasApi('getStaffSignatures').then(res => {
+      if (res && res.success && res.sigs) {
+        Object.keys(res.sigs).forEach(n => {
+          const v = res.sigs[n];
+          STAFF_SIG_CACHE[n] = (typeof v === 'string' && v.startsWith('data:image')) ? v : '';
+        });
+      }
+    }).catch(err => console.error(err)).then(() => {
+      STAFF_SIG_PREFETCH = null;
+      // ชื่อที่เลือกอยู่ (ค่าเริ่มต้น = คนที่ล็อกอิน) ยังไม่มีลายเซ็นในกรอบ -> ใส่ให้เลย
+      const sel = document.getElementById('procStaffSelect');
+      if (sel && sel.value && !staffSigDrawn && STAFF_SIG_CACHE[sel.value]) drawStaffSigOnPad(STAFF_SIG_CACHE[sel.value]);
+    });
+    return STAFF_SIG_PREFETCH;
+  }
+
+  function setStaffSigLoading(on) {
+    const canvas = document.getElementById('staffSigPad');
+    if (!canvas || !canvas.parentElement) return;
+    let el = document.getElementById('staffSigLoading');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'staffSigLoading';
+      el.textContent = 'กำลังโหลดลายเซ็น...';
+      el.style.cssText = 'position:absolute; inset:0; display:none; align-items:center; justify-content:center; color:#94a3b8; font-size:14px; pointer-events:none; z-index:5;';
+      canvas.parentElement.appendChild(el);
+    }
+    el.style.display = on ? 'flex' : 'none';
+  }
+
   async function loadSelectedStaffSignature(name) {
     const reqId = ++STAFF_SIG_REQ;
-    if (!name) { drawStaffSigOnPad(null); return; }
-    let sig = STAFF_SIG_CACHE[name];
-    if (sig === undefined) {
+    if (!name) { setStaffSigLoading(false); drawStaffSigOnPad(null); return; }
+    if (STAFF_SIG_CACHE[name] === undefined) {
       drawStaffSigOnPad(null);                       // ล้างลายเซ็นคนก่อนหน้าทันที กันเซ็นผิดคน
+      setStaffSigLoading(true);
+      if (STAFF_SIG_PREFETCH) await STAFF_SIG_PREFETCH;   // กำลังโหลดทั้งหมดอยู่ รอผลนั้นก่อน
+    }
+    if (STAFF_SIG_CACHE[name] === undefined) {       // ยังไม่มี: ขอเฉพาะคนนี้
       try {
         const res = await callGasApi('getStaffSignature', { name: name });
-        sig = (res && res.success && typeof res.sig === 'string' && res.sig.startsWith('data:image')) ? res.sig : '';
-        STAFF_SIG_CACHE[name] = sig;
+        STAFF_SIG_CACHE[name] = (res && res.success && typeof res.sig === 'string' && res.sig.startsWith('data:image')) ? res.sig : '';
       } catch (err) {
         console.error(err);
+        if (reqId === STAFF_SIG_REQ) setStaffSigLoading(false);
         return;                                      // ดึงไม่ได้: ปล่อยให้พนักงานเซ็นเอง
       }
     }
     if (reqId !== STAFF_SIG_REQ) return;             // เปลี่ยนชื่อซ้ำระหว่างรอ ใช้ผลล่าสุดเท่านั้น
-    drawStaffSigOnPad(sig || null);
+    setStaffSigLoading(false);
+    drawStaffSigOnPad(STAFF_SIG_CACHE[name] || null);
   }
 
   function backToDash() {
