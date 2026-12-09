@@ -204,3 +204,12 @@ test('incomplete submit button really renders grey even with inline red backgrou
   const bg = await ev(() => { updateSubmitState(); return getComputedStyle(document.getElementById('mainSubmitBtn')).backgroundColor; });
   assert.strictEqual(bg, 'rgb(203, 213, 225)');
 });
+
+test('staff mode: incomplete submit button is grey in computed style (inline red overridden)', async () => {
+  await ev(() => startProcessCase(0));
+  await app.page.waitForSelector('#gateCam', { state: 'attached' });
+  await ev(s => applyContractScan(0, s), { thumbDataUrl: '', contractNo: '', deviceId: '', cashPrice: null, careFee: null });
+  await app.page.waitForTimeout(1300);
+  const r = await ev(() => { updateSubmitState(); const b = document.getElementById('mainSubmitBtn'); const cs = getComputedStyle(b); return { cls: b.classList.contains('is-incomplete'), bg: cs.backgroundColor, color: cs.color }; });
+  assert.deepStrictEqual(r, { cls: true, bg: 'rgb(203, 213, 225)', color: 'rgb(100, 116, 139)' });
+});
