@@ -164,3 +164,32 @@ test('end to end: payload carries contractNo, serialLabel, 1280x1280 careImage, 
   const size = await ev(url => new Promise(res => { const i = new Image(); i.onload = () => res([i.width, i.height]); i.src = url; }), d.careImage);
   assert.deepStrictEqual(size, [1280, 1280]);
 });
+
+test('customer submit button is grey until everything required is done, then red', async () => {
+  await ev(() => { backToDash(); });
+  await app.page.waitForTimeout(700);
+  await ev(() => { changeView('deviceSelectSection'); });
+  await app.page.waitForTimeout(500);
+  await ev(() => selectDeviceType('iPhone'));
+  await app.page.waitForTimeout(1200);
+  const grey = () => ev(() => { updateSubmitState(); return document.getElementById('mainSubmitBtn').classList.contains('is-incomplete'); });
+  assert.strictEqual(await grey(), true);
+  await ev(() => {
+    const set = (id, v) => { document.getElementById(id).value = v; };
+    set('custName', 'ทดสอบ ระบบ'); set('custCard', '1101700230708'); set('custPhone', '0812345678'); set('custEmail', 'a@example.com');
+    const m = document.getElementById('custModel');
+    if (m.options.length < 2) { const o = document.createElement('option'); o.value = 'iPhone 16'; o.dataset.price = '24900'; o.textContent = 'iPhone 16'; m.appendChild(o); }
+    m.selectedIndex = m.options.length - 1;
+  });
+  assert.strictEqual(await grey(), true);                      // ยังไม่ได้อ่านข้อ 1-9 / ติ๊ก / เซ็น
+  await ev(() => {
+    for (let i = 1; i <= 9; i++) document.getElementById('badge-' + i).setAttribute('data-checked', 'true');
+    document.getElementById('consentCheck1').checked = true;
+    document.getElementById('consentCheck2').checked = true;
+  });
+  assert.strictEqual(await grey(), true);                      // ยังไม่ได้เซ็น
+  await ev(() => { custSigDrawn = true; });
+  assert.strictEqual(await grey(), false);                     // ครบแล้ว -> แดง
+  await ev(() => { document.getElementById('consentCheck2').checked = false; });
+  assert.strictEqual(await grey(), true);
+});
