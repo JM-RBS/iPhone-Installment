@@ -100,3 +100,37 @@ test('retention: staff signature expires after 90 days', async () => {
   assert.deepStrictEqual(r.left, [null, null]);
   assert.strictEqual(r.legacy, null);
 });
+
+// ข้อความ OCR จริงจากหน้า "สัญญาเสร็จสมบูรณ์" (เปลี่ยนชื่อ/เบอร์เป็นข้อมูลสมมติ): ตัวไทยมีช่องว่างแทรก ป้ายเพี้ยน ทศนิยม .00
+const REAL_OCR_IPAD = `ร า ย ก า ร ค ํ า ขอ
+เล ข ท ี ่ ใบ ค ํ า ขอ : REQ-2026-12-00001
+เล ข ท ี ่ ส ั ณ ญ ญ ณา : 12600000001
+ชื ่ อ ล ู ก ค ้ า : น า ย ท ด ส อ บ
+เบ อ ร ์ โท ร ศั พ ท ์ : 0800000000
+iPad Gen 11 Wi-Fi (128GB)
+IMEI: GX00000AB1
+ร า ย ก า ร เช ่ า ซื ้ อ
+ร า ค า เง ิ น ส ด : 19,900.00 บ า ท
+ร า ค า เช ่ า ซื ้ อ : 25 698.00 บ า ท
+Mobile Care Plus : 1,600.00 บ า ท
+ย อ ด ส ุ ท ธิ ส ิ น เช ื ่ อ : 19,728.00 บ า ท`;
+
+test('parseContractText: real iPad contract screen (spaced Thai, garbled label, .00 decimals)', async () => {
+  const r = await ev(t => parseContractText(t, true), REAL_OCR_IPAD);
+  assert.deepStrictEqual(r, { contractNo: '12600000001', deviceId: 'GX00000AB1', cashPrice: 19900, careFee: 1600 });
+});
+
+test('parseContractText: fee with odd separators and decimals', async () => {
+  const r = await ev(() => ['Mobile Care Plus : 1600.00 บาท', 'Care Plus 1.600.00 บาท', 'Mobile Care Plus 1,600 บาท'].map(x => parseContractText(x, false).careFee));
+  assert.deepStrictEqual(r, [1600, 1600, 1600]);
+});
+
+test('parseMoney keeps thousands, drops satang', async () => {
+  const r = await ev(() => [parseMoney('19,900.00'), parseMoney('1600.00'), parseMoney('52,900'), parseMoney('')]);
+  assert.deepStrictEqual(r, [19900, 1600, 52900, null]);
+});
+
+test('parseContractText: contract no. fallback ignores phone numbers and REQ numbers', async () => {
+  const r = await ev(() => parseContractText('REQ-2026-12-00001\nโทร 0800000000\nรหัส 12600000001', false));
+  assert.strictEqual(r.contractNo, '12600000001');
+});
