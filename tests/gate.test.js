@@ -193,3 +193,14 @@ test('customer submit button is grey until everything required is done, then red
   await ev(() => { document.getElementById('consentCheck2').checked = false; });
   assert.strictEqual(await grey(), true);
 });
+
+test('incomplete submit button really renders grey even with inline red background', async () => {
+  await ev(() => { backToDash(); });
+  await app.page.waitForTimeout(700);
+  await ev(() => { changeView('deviceSelectSection'); });
+  await app.page.waitForTimeout(500);
+  await ev(() => selectDeviceType('iPhone'));
+  await app.page.waitForTimeout(1200);
+  const bg = await ev(() => { updateSubmitState(); return getComputedStyle(document.getElementById('mainSubmitBtn')).backgroundColor; });
+  assert.strictEqual(bg, 'rgb(203, 213, 225)');
+});
