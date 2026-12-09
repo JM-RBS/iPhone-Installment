@@ -100,19 +100,18 @@ test('validateStaffProcess: iPad serial needs at least 8 characters', async () =
   assert.strictEqual((await ev(() => validateStaffProcess())).ok, true);
 });
 
-test('consent block: customer page only, after staff section, before submit, verbatim text, retention notice', async () => {
+test('consent block: customer page only, after staff section, before submit, verbatim text, no retention line', async () => {
   const r = await ev(() => {
     const before = id => !!(document.getElementById(id).compareDocumentPosition(document.getElementById('mainSubmitBtn')) & Node.DOCUMENT_POSITION_FOLLOWING);
     return {
       afterStaff: !!(document.getElementById('staffOnlySection').compareDocumentPosition(document.getElementById('consentBlock')) & Node.DOCUMENT_POSITION_FOLLOWING),
       beforeSubmit: before('consentBlock'),
-      text2: document.querySelector('#consentCheck2').parentElement.textContent.trim(),
-      notice: document.getElementById('retentionNotice').textContent
+      text2: document.querySelector('#consentCheck2').parentElement.textContent.trim()
     };
   });
   assert.ok(r.afterStaff); assert.ok(r.beforeSubmit);
   assert.strictEqual(r.text2, 'ข้าพเจ้ารับทราบว่า ลายมือชื่อที่เขียนบนหน้าจอนี้ ใช้เป็นลายมือชื่ออิเล็กทรอนิกส์ได้');
-  assert.match(r.notice, /90 วัน/);
+  assert.strictEqual(await ev(() => document.getElementById('retentionNotice')), null);
 });
 
 test('staff page: no consent block, no IMEI scan/upload buttons; customer page shows consent again', async () => {
@@ -120,7 +119,6 @@ test('staff page: no consent block, no IMEI scan/upload buttons; customer page s
   await app.page.waitForTimeout(1300);
   const vis = id => ev(i => getComputedStyle(document.getElementById(i)).display, id);
   assert.strictEqual(await vis('consentBlock'), 'none');
-  assert.strictEqual(await vis('retentionNotice'), 'none');
   assert.strictEqual(await vis('ocrSection'), 'none');
   await ev(() => backToDash());
   await app.page.waitForTimeout(500);

@@ -1208,9 +1208,7 @@
         <span>ข้าพเจ้ารับทราบว่า ลายมือชื่อที่เขียนบนหน้าจอนี้ ใช้เป็น<span class="notice-note-highlight">ลายมือชื่ออิเล็กทรอนิกส์</span>ได้</span>
       </label>
     </div>
-    <div id="retentionNotice" style="display:flex; align-items:center; justify-content:center; gap:6px; font-size: 11.5px; color: #94a3b8; margin: 0 0 12px 0;"><span class="ico-glass" style="width:20px;height:20px;"><svg viewBox="0 0 24 24" style="width:12px;height:12px;stroke:#94a3b8;stroke-width:2.2"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></svg></span><span>ข้อมูลของท่านจะถูกลบอัตโนมัติภายใน <b style="font-weight:600;color:#64748b;">90 วัน</b></span></div>
-
-    <button type="submit" class="btn-submit" id="mainSubmitBtn">ยืนยันและรับทราบเงื่อนไข</button>
+        <button type="submit" class="btn-submit" id="mainSubmitBtn">ยืนยันและรับทราบเงื่อนไข</button>
   </form>
 </div>
 
@@ -3343,7 +3341,6 @@
       document.getElementById('scanStatus').innerText = '';
       // ช่องติ๊กยินยอมให้ลูกค้าติ๊กเองในหน้าลูกค้าเท่านั้น หน้าพนักงานไม่แสดงและไม่บังคับ
       document.getElementById('consentBlock').style.display = 'none';
-      document.getElementById('retentionNotice').style.display = 'none';
 
       for (let i = 1; i <= 9; i++) {
         const badge = document.getElementById(`badge-${i}`);
@@ -3422,7 +3419,6 @@
     document.getElementById('mainForm').reset();
     document.getElementById('verifyPanel').style.display = 'none';
     document.getElementById('consentBlock').style.display = '';
-    document.getElementById('retentionNotice').style.display = 'flex';
     document.getElementById('btnBackToDash').style.display = 'none';
     document.getElementById('btnChangeDevice').style.display = 'inline-flex';
     setCustomerTodayDate();
