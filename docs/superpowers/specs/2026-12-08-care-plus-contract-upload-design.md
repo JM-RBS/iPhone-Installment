@@ -11,6 +11,7 @@ contract was really completed (screenshot) and verify the numbers before sending
 - OCR reads contract number and IMEI/Serial and fills the fields; staff can correct them.
 - Mobile Care Plus image (1:1, 1280x1280, Jaymart red/white ticket style, Prompt font) is generated in the browser from the device cash price and sent as `careImage` (base64).
 - Email: label "เลขที่สัญญา" (not "รหัสอ้างอิงสัญญา"); iPad shows full Serial Number unmasked; 3 app buttons (Android / iOS / web).
+- Email signature block (store name, tel, hours, website and Google Maps links) appended to the customer email; HTML in `docs/snippets/email-signature.html`.
 - Customer name in the PDF no longer loses lower vowels (ุ ู).
 
 - Consent block ("การยินยอม … ลงลายมือชื่อต่อหน้าพยาน") moves to just above the submit button with a required checkbox; a second required checkbox states the electronic-signature legal effect (Electronic Transactions Act B.E. 2544, s.9). Submit is blocked unless both are ticked (customer and staff-process modes share the form, so both modes enforce it — builder's call).
