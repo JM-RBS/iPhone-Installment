@@ -259,3 +259,14 @@ test('staff name defaults to the logged-in staff; signatures are prefetched so o
   assert.strictEqual(await ev(() => staffSigDrawn), true);
   assert.deepStrictEqual(await ev(() => window.__calls), ['getStaffSignatures']);
 });
+
+test('gate: upload buttons locked until the paid-down-payment checkbox is ticked', async () => {
+  await ev(() => startProcessCase(0));
+  await app.page.waitForSelector('#gatePaidCheck');
+  assert.strictEqual(await app.page.locator('#gatePaidCheck').isChecked(), false);
+  assert.strictEqual(await ev(() => getComputedStyle(document.getElementById('gateBtnFile')).pointerEvents), 'none');
+  await app.page.click('#gatePaidCheck');
+  assert.notStrictEqual(await ev(() => getComputedStyle(document.getElementById('gateBtnFile')).pointerEvents), 'none');
+  await app.page.click('#gatePaidCheck');
+  assert.strictEqual(await ev(() => getComputedStyle(document.getElementById('gateBtnCam')).pointerEvents), 'none');
+});
