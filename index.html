@@ -3232,15 +3232,28 @@
     return document.getElementById('consentCheck1').checked && document.getElementById('consentCheck2').checked;
   }
 
-  // ลายเซ็นพนักงานที่บันทึกไว้ในเครื่อง
+  // ==============================================================================================
+  // ⭐️ ลายเซ็นพนักงานที่บันทึกไว้ในเครื่อง หมดอายุใน 90 วัน ⭐️
+  // ==============================================================================================
   const STAFF_SIG_KEY = 'jaymart_staff_saved_sig';
+  const STAFF_SIG_AT_KEY = 'jaymart_staff_saved_sig_at';
+  const STAFF_SIG_MAX_AGE_MS = 90 * 24 * 60 * 60 * 1000;
 
   function saveStaffSig(dataUrl) {
     safeStorageSet(STAFF_SIG_KEY, dataUrl);
+    safeStorageSet(STAFF_SIG_AT_KEY, String(Date.now()));
   }
 
   function loadStaffSig() {
-    return safeStorageGet(STAFF_SIG_KEY) || null;
+    const sig = safeStorageGet(STAFF_SIG_KEY);
+    if (!sig) return null;
+    const at = Number(safeStorageGet(STAFF_SIG_AT_KEY));
+    if (!at || Date.now() - at > STAFF_SIG_MAX_AGE_MS) {
+      safeStorageRemove(STAFF_SIG_KEY);
+      safeStorageRemove(STAFF_SIG_AT_KEY);
+      return null;
+    }
+    return sig;
   }
 
   function openProcessCase(index) {

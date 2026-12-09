@@ -83,3 +83,20 @@ test('renderCareImage: 1280x1280 PNG, not blank', async () => {
   assert.deepStrictEqual(r.corner, [227, 27, 35]);     // frame red
   assert.deepStrictEqual(r.ticket, [255, 255, 255]);   // ticket white
 });
+
+test('retention: staff signature expires after 90 days', async () => {
+  const r = await ev(() => {
+    saveStaffSig('data:image/png;base64,AAA');
+    const fresh = loadStaffSig();
+    safeStorageSet('jaymart_staff_saved_sig_at', String(Date.now() - 91 * 86400000));
+    const old = loadStaffSig();
+    const left = [safeStorageGet('jaymart_staff_saved_sig'), safeStorageGet('jaymart_staff_saved_sig_at')];
+    safeStorageSet('jaymart_staff_saved_sig', 'data:image/png;base64,BBB'); safeStorageRemove('jaymart_staff_saved_sig_at');
+    const legacy = loadStaffSig();
+    return { fresh, old, left, legacy };
+  });
+  assert.strictEqual(r.fresh, 'data:image/png;base64,AAA');
+  assert.strictEqual(r.old, null);
+  assert.deepStrictEqual(r.left, [null, null]);
+  assert.strictEqual(r.legacy, null);
+});
