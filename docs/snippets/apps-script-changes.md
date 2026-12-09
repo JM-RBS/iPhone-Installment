@@ -103,34 +103,3 @@ const EMAIL_SIGNATURE_HTML = `...วาง HTML จากไฟล์...`;
 `'<div style="margin-top: 24px; border-top: 1px dashed ...<img src="cid:emailSignature" ...></div>' +`
 ด้วย `'<div style="margin-top: 24px;">' + EMAIL_SIGNATURE_HTML + '</div>' +`
 (ถ้ายังอยากเก็บภาพเดิมไว้ด้วย ไม่ต้องแตะ `inlineImages.emailSignature`)
-
-## 7. ลบข้อมูลทุก 90 วัน
-ลบเฉพาะข้อมูลลูกค้า (แถวในชีตสัญญา + ไฟล์ลายเซ็นลูกค้าใน Drive) **ห้ามลบไฟล์ลายเซ็นพนักงาน** เพราะใช้ซ้ำทุกสัญญา
-
-```js
-function purgeOldCustomerData() {
-  const sheet = getContractSheet(getSpreadsheet());
-  const data = sheet.getDataRange().getValues();
-  const cutoff = Date.now() - 90 * 24 * 60 * 60 * 1000;
-  let removed = 0;
-  for (let i = data.length - 1; i >= 1; i--) {          // จากล่างขึ้นบน กัน index เลื่อน
-    const ts = data[i][0] instanceof Date ? data[i][0] : new Date(data[i][0]);
-    if (isNaN(ts.getTime()) || ts.getTime() > cutoff) continue;
-    const sigId = String(data[i][10] || "").trim();      // คอลัมน์ K ลายเซ็นลูกค้า
-    if (sigId && !sigId.startsWith("data:")) {
-      try { DriveApp.getFileById(sigId).setTrashed(true); } catch (e) {}
-    }
-    sheet.deleteRow(i + 1);
-    removed++;
-  }
-  Logger.log("ลบข้อมูลเกิน 90 วัน: " + removed + " แถว");
-}
-
-function setupPurgeTrigger() {
-  ScriptApp.getProjectTriggers().forEach(function(t) {
-    if (t.getHandlerFunction() === "purgeOldCustomerData") ScriptApp.deleteTrigger(t);
-  });
-  ScriptApp.newTrigger("purgeOldCustomerData").timeBased().everyDays(1).atHour(3).create();
-}
-```
-รัน `setupPurgeTrigger` ครั้งเดียว ไฟล์ใน Drive อยู่ในถังขยะอีก 30 วันก่อนหายถาวร ควรทดสอบกับสำเนาชีตก่อน
