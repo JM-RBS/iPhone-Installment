@@ -759,6 +759,25 @@
       width: 92% !important;
       max-width: 520px !important;
     }
+    /* ปุ่มในหน้าต่างแจ้งเตือน: ทรงแคปซูลเหมือนปุ่มยืนยัน */
+    .swal2-styled.swal2-confirm,
+    .swal2-styled.swal2-cancel,
+    .swal2-styled.swal2-deny {
+      border-radius: 9999px !important;
+      padding: 12px 30px !important;
+      font-size: 16px !important;
+      font-weight: 700 !important;
+      font-family: 'Sarabun', sans-serif !important;
+      box-shadow: 0 4px 15px rgba(220, 38, 38, 0.25) !important;
+    }
+    .swal2-styled.swal2-cancel { box-shadow: none !important; }
+    /* ระหว่างนับถอยหลัง: สีเทา ไม่จาง */
+    .swal2-styled.swal2-confirm.term-countdown {
+      background: #cbd5e1 !important;
+      color: #64748b !important;
+      box-shadow: none !important;
+      opacity: 1 !important;
+    }
     .swal2-title {
       font-size: 19px !important;
       font-weight: 700 !important;
@@ -1787,6 +1806,7 @@
         Swal.disableButtons();
         const btn = Swal.getConfirmButton();
         let left = 5;
+        btn.classList.add('term-countdown');
         btn.textContent = `กรุณาอ่านเงื่อนไข (${left})`;
         timer = setInterval(() => {
           left--;
@@ -1794,7 +1814,9 @@
           if (left <= 0) {
             clearInterval(timer);
             Swal.enableButtons();
+            btn.classList.remove('term-countdown');
             btn.style.backgroundColor = '#10b981';
+            btn.style.boxShadow = '0 4px 15px rgba(16, 185, 129, 0.3)';
             btn.textContent = 'รับทราบและตกลง';
           }
         }, 1000);
