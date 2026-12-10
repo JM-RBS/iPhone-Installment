@@ -760,6 +760,13 @@
       max-width: 520px !important;
     }
     /* ปุ่มในหน้าต่างแจ้งเตือน: ทรงแคปซูลเหมือนปุ่มยืนยัน */
+    /* ป็อบอัพ: เบลอพื้นหลัง */
+    .swal2-container.swal2-backdrop-show,
+    .swal2-container.swal2-shown {
+      background: rgba(15, 23, 42, 0.38) !important;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
     .swal2-styled.swal2-confirm,
     .swal2-styled.swal2-cancel,
     .swal2-styled.swal2-deny {
