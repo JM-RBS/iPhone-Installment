@@ -780,7 +780,6 @@
     .swal2-styled.swal2-cancel { box-shadow: none !important; }
     /* ป็อบอัพ OTP: ปุ่มเล็กลงให้พอดีหน้า วางคู่กัน */
     .otp-popup .swal2-actions { gap: 10px; margin-top: 16px; }
-    .otp-popup .notice-note-highlight { white-space: nowrap; }
     .otp-resend { background:#fff; border:1.5px solid #dc2626; color:#dc2626; border-radius:9999px; padding:7px 16px; font-size:13.5px; font-weight:600; font-family:'Sarabun',sans-serif; cursor:pointer; }
     .otp-resend:disabled { border-color:#cbd5e1; color:#64748b; background:#f1f5f9; cursor:not-allowed; }
     .otp-popup .swal2-styled.swal2-confirm,
@@ -3897,11 +3896,11 @@
           oninput="this.value=this.value.replace(/[^0-9]/g,'')">
 
         <div class="notice-note-box" style="margin-top:14px; text-align:left; padding:2px 12px;">
-          <div class="notice-note-title">หมายเหตุเพิ่มเติม / Note</div>
+          <div class="notice-note-title">ไม่พบอีเมลในกล่องข้อความเข้า?</div>
           <div class="notice-note-desc" style="font-size:13.5px;">
-            <b>ไม่พบอีเมล?</b> โปรดตรวจสอบในโฟลเดอร์ <span class="notice-note-highlight">“จดหมายขยะ (Spam)”</span> หรือแท็บ <span class="notice-note-highlight">“โปรโมชั่น”</span> หรือค้นหาคำว่า <span class="notice-note-highlight">“Jaymart”</span> หากอยู่ในจดหมายขยะ ให้กด <span class="notice-note-highlight">“ไม่ใช่จดหมายขยะ (Not spam)”</span><br>
-            <b>Can’t find the email?</b> Please check your <span class="notice-note-highlight">“Spam”</span> folder or <span class="notice-note-highlight">“Promotions”</span> tab, or search for <span class="notice-note-highlight">“Jaymart”</span>. If it’s in Spam, tap <span class="notice-note-highlight">“Not spam”</span>.
+            โปรดตรวจสอบในโฟลเดอร์ <span class="notice-note-highlight">"อีเมลขยะ / จดหมายขยะ" (Junk / Spam Mail)</span> หรือพิมพ์ค้นหาคำว่า <span class="notice-note-highlight">"Jaymart"</span> ในแอปอีเมลครับ
           </div>
+        </div>
         </div>
         </div>
 
