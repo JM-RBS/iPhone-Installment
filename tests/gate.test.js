@@ -301,7 +301,7 @@ test('gate OCR: shows percentage progress and reuses one preloaded worker', asyn
 });
 
 test('OTP popup: resend button counts down and is disabled during cooldown', async () => {
-  await ev(() => { otpCooldownUntil = Date.now() + 30000; openOtpInputDialog('ne***@shop.test', 'ทดสอบ', {}); });
+  await ev(() => { const f = Swal.fire; Swal.fire = (...a) => { f(...a); return { then() { return this; }, catch() { return this; } }; }; otpCooldownUntil = Date.now() + 30000; openOtpInputDialog('ne***@shop.test', 'ทดสอบ', {}); });
   await app.page.waitForSelector('#btnResendOtp');
   await app.page.waitForTimeout(300);
   assert.strictEqual(await app.page.locator('#btnResendOtp').isDisabled(), true);
