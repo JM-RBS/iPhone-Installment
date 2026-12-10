@@ -778,6 +778,14 @@
       box-shadow: 0 4px 15px rgba(220, 38, 38, 0.25) !important;
     }
     .swal2-styled.swal2-cancel { box-shadow: none !important; }
+    /* ป็อบอัพ OTP: ปุ่มเล็กลงให้พอดีหน้า วางคู่กัน */
+    .otp-popup .swal2-actions { gap: 10px; margin-top: 16px; }
+    .otp-popup .swal2-styled.swal2-confirm,
+    .otp-popup .swal2-styled.swal2-cancel {
+      padding: 9px 20px !important;
+      font-size: 14.5px !important;
+      margin: 0 !important;
+    }
     /* ระหว่างนับถอยหลัง: สีเทา ไม่จาง */
     .swal2-styled.swal2-confirm.term-countdown {
       background: #cbd5e1 !important;
@@ -3888,12 +3896,15 @@
         </div>
         <input type="tel" id="swalOtpInput" maxlength="4" inputmode="numeric" pattern="[0-9]*"
           placeholder="● ● ● ●"
-          style="width:190px; text-align:center; font-size:26px; font-weight:700; letter-spacing:10px; padding:10px 14px; border:2px solid #dc2626; border-radius:14px; outline:none; box-shadow:0 0 0 4px rgba(220,38,38,0.12);"
+          style="width:210px; box-sizing:border-box; text-align:center; font-size:24px; font-weight:700; letter-spacing:8px; padding:8px 10px; border:2px solid #dc2626; border-radius:14px; outline:none; box-shadow:0 0 0 4px rgba(220,38,38,0.12);"
           oninput="this.value=this.value.replace(/[^0-9]/g,'')">
 
-        <div style="margin-top:14px; padding:10px 12px; background:#fffbeb; border:1px solid #fef3c7; border-radius:12px; color:#b45309; font-size:12.5px; line-height:1.45; text-align:left;">
-          ⚠️ <b>ไม่พบอีเมลในกล่องข้อความเข้า?</b><br>
-          โปรดตรวจสอบในโฟลเดอร์ <b>"อีเมลขยะ / จดหมายขยะ" (Junk / Spam Mail)</b> หรือพิมพ์ค้นหาคำว่า <b>"Jaymart"</b> ในแอปอีเมลครับ
+        <div class="notice-note-box" style="margin-top:14px; text-align:left; padding:2px 12px;">
+          <div class="notice-note-title">ไม่พบอีเมล?</div>
+          <div class="notice-note-desc" style="font-size:13.5px;">
+            ตรวจใน <span class="notice-note-highlight">“จดหมายขยะ (Spam)”</span> หรือแท็บ <span class="notice-note-highlight">“โปรโมชั่น”</span> หรือค้นหาคำว่า <span class="notice-note-highlight">“Jaymart”</span> ถ้าเจอในขยะ กด <span class="notice-note-highlight">“ไม่ใช่สแปม”</span><br>
+            Can’t find the email? Check <span class="notice-note-highlight">“Spam”</span> or <span class="notice-note-highlight">“Promotions”</span>, or search for <span class="notice-note-highlight">“Jaymart”</span>. If it’s in Spam, click <span class="notice-note-highlight">“Not spam”</span>.
+          </div>
         </div>
 
         <div style="margin-top:12px;">
@@ -3903,8 +3914,10 @@
         </div>
       `,
       showCancelButton: true,
-      confirmButtonText: 'ยืนยันรหัส OTP',
+      confirmButtonText: 'ยืนยัน OTP',
       cancelButtonText: 'แก้ไขอีเมล',
+      reverseButtons: true,
+      customClass: { popup: 'otp-popup' },
       confirmButtonColor: '#dc2626',
       cancelButtonColor: '#64748b',
       allowOutsideClick: false,
