@@ -780,6 +780,7 @@
     .swal2-styled.swal2-cancel { box-shadow: none !important; }
     /* ป็อบอัพ OTP: ปุ่มเล็กลงให้พอดีหน้า วางคู่กัน */
     .otp-popup .swal2-actions { gap: 10px; margin-top: 16px; }
+    .otp-popup .notice-note-highlight { white-space: nowrap; }
     .otp-popup .swal2-styled.swal2-confirm,
     .otp-popup .swal2-styled.swal2-cancel {
       padding: 9px 20px !important;
@@ -3900,11 +3901,12 @@
           oninput="this.value=this.value.replace(/[^0-9]/g,'')">
 
         <div class="notice-note-box" style="margin-top:14px; text-align:left; padding:2px 12px;">
-          <div class="notice-note-title">ไม่พบอีเมล?</div>
+          <div class="notice-note-title">หมายเหตุเพิ่มเติม / Note</div>
           <div class="notice-note-desc" style="font-size:13.5px;">
-            ตรวจใน <span class="notice-note-highlight">“จดหมายขยะ (Spam)”</span> หรือแท็บ <span class="notice-note-highlight">“โปรโมชั่น”</span> หรือค้นหาคำว่า <span class="notice-note-highlight">“Jaymart”</span> ถ้าเจอในขยะ กด <span class="notice-note-highlight">“ไม่ใช่สแปม”</span><br>
-            Can’t find the email? Check <span class="notice-note-highlight">“Spam”</span> or <span class="notice-note-highlight">“Promotions”</span>, or search for <span class="notice-note-highlight">“Jaymart”</span>. If it’s in Spam, click <span class="notice-note-highlight">“Not spam”</span>.
+            <b>ไม่พบอีเมล?</b> โปรดตรวจสอบในโฟลเดอร์ <span class="notice-note-highlight">“จดหมายขยะ (Spam)”</span> หรือแท็บ <span class="notice-note-highlight">“โปรโมชั่น”</span> หรือค้นหาคำว่า <span class="notice-note-highlight">“Jaymart”</span> หากอยู่ในจดหมายขยะ ให้กด <span class="notice-note-highlight">“ไม่ใช่จดหมายขยะ (Not spam)”</span><br>
+            <b>Can’t find the email?</b> Please check your <span class="notice-note-highlight">“Spam”</span> folder or <span class="notice-note-highlight">“Promotions”</span> tab, or search for <span class="notice-note-highlight">“Jaymart”</span>. If it’s in Spam, tap <span class="notice-note-highlight">“Not spam”</span>.
           </div>
+        </div>
         </div>
 
         <div style="margin-top:12px;">
