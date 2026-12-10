@@ -299,3 +299,13 @@ test('gate OCR: shows percentage progress and reuses one preloaded worker', asyn
   assert.deepStrictEqual(seen.map(x => parseInt(x)), [48, 65, 100]);
   assert.strictEqual(await ev(() => window.__created), 1);
 });
+
+test('OTP popup: resend button counts down and is disabled during cooldown', async () => {
+  await ev(() => { otpCooldownUntil = Date.now() + 30000; openOtpInputDialog('ne***@shop.test', 'ทดสอบ', {}); });
+  await app.page.waitForSelector('#btnResendOtp');
+  await app.page.waitForTimeout(300);
+  assert.strictEqual(await app.page.locator('#btnResendOtp').isDisabled(), true);
+  assert.match(await app.page.locator('#btnResendOtp').innerText(), /ส่งรหัสใหม่ได้ในอีก \d+ วินาที/);
+  await ev(() => { otpCooldownUntil = Date.now() - 1; });
+  await app.page.waitForFunction(() => !document.getElementById('btnResendOtp').disabled, null, { timeout: 3000 });
+});
